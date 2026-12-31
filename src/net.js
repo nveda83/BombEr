@@ -17,42 +17,42 @@ const Cloud = {
 };
 
 /* ===== Online-Lobby: Der Besitzer rechnet, alle anderen schicken nur ihre Eingaben =====
-   Verbunden wird über room.js. Jedes Gerät hat eine Anwesenheit, die die anderen sehen; g ist der Code der Lobby.
+   Verbunden wird über direct.js (oder room.js mit eigenem Cloudflare-Dienst). Jedes Gerät hat eine Anwesenheit, die die anderen sehen; g ist der Code der Lobby.
    Besitzer: h, lb (Spielerliste, Rausgeworfene), s/sl/mi (laufendes Spiel). Gast: p (Name, Figur, Kennung dieses Beitritts), i (Eingaben). */
 const CODE = /^[A-Z0-9]{3,8}$/, cleanCode = v => String(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 const newCode = () => { const A = 'ABCDEFGHKLMNPRTUVWXYZ'; return Array.from({ length: 4 }, () => A[Math.random() * A.length | 0]).join(''); };
 /* Im Spiel übernimmt bald ein COM. In der Lobby darf man länger weg sein, zum Beispiel um den Code zu verschicken */
 const GONE = 8000, AWAY = 170000, gone = () => screen === 'game' ? GONE : AWAY;
 const OUT = { k: 'Du wurdest aus der Lobby geworfen.', b: 'Du bist für diese Lobby gesperrt.', f: 'Diese Lobby ist voll.', closed: 'Die Lobby wurde geschlossen.', tab: 'Die Lobby läuft jetzt in einem anderen Tab.',
-  none: c => 'Die Lobby ' + c + ' gibt es gerade nicht. Prüf den Code oder frag, ob sie offen ist.', taken: c => 'Den Code ' + c + ' benutzt gerade jemand anderes. Nimm bitte einen anderen.', net: 'Der Server für die Lobbys antwortet gerade nicht. Prüf dein Internet und versuch es gleich noch mal.' };
+  none: c => 'Die Lobby ' + c + ' gibt es gerade nicht. Prüf den Code oder frag, ob sie offen ist.', taken: c => 'Den Code ' + c + ' benutzt gerade jemand anderes. Nimm bitte einen anderen.', net: 'Der Server für die Lobbys antwortet gerade nicht. Prüf dein Internet und versuch es gleich noch mal.', nat: 'Eure Netze lassen sich nicht direkt verbinden. Geht ins selbe WLAN oder wechselt zwischen WLAN und mobilen Daten, dann versucht es noch mal.' };
 const outText = (e, c) => typeof OUT[e] === 'function' ? OUT[e](c) : OUT[e] || OUT.net;
 const Net = {
   state: 'ok', busy: false, room: null, off: null, live: false, code: '', host: null, seats: [], lobby: null, inp: {}, cnt: {}, out: {}, banned: new Set(), j: '', sent: 0, mi: 0, bc: 0, lastI: '', lastS: 0, lost: 0, msg: '', pub: '', ask: null,
   start() {
-    this.room = Room; const look = () => { if (this.live) (this.host === 'me' ? this.hostPeers(Room.peers()) : this.guestPeers(Room.peers())); };
-    Room.onPeers = look; Room.onState = up => { this.state = up ? 'ok' : 'off'; drawLobby(); }; Room.onDead = e => { this.state = 'ok'; if (this.live) this.quit(outText(e, this.code)); };
+    this.room = Link; const look = () => { if (this.live) (this.host === 'me' ? this.hostPeers(Link.peers()) : this.guestPeers(Link.peers())); };
+    Link.onPeers = look; Link.onState = up => { this.state = up ? 'ok' : 'off'; drawLobby(); }; Link.onDead = e => { this.state = 'ok'; if (this.live) this.quit(outText(e, this.code)); };
     setInterval(look, 1000); addEventListener('pagehide', () => { if (this.live && this.host !== 'me') this.quit(); });
   },
   say(q) { if (this.room) this.room.presence(q); },
-  me() { return Room.me(); },
+  me() { return Link.me(); },
   nick() { return (store.nick || CREW[store.char].name).slice(0, 12); },
   humans() { return this.live && this.host === 'me' ? 1 + this.seats.length : 1; },
   async open(code, asHost) {
     if (this.live || this.busy) return; this.busy = true; this.msg = ''; this.state = 'ok'; drawLobby();
-    const e = await Room.enter(code, asHost); this.busy = false;
-    if (e) { this.msg = outText(e, code); return drawLobby(); } if (screen !== 'home') return Room.leave(); /* inzwischen etwas anderes angefangen */
+    const e = await Link.enter(code, asHost); this.busy = false;
+    if (e) { this.msg = outText(e, code); return drawLobby(); } if (screen !== 'home') return Link.leave(); /* inzwischen etwas anderes angefangen */
     Object.assign(this, { live: true, code, msg: '', seats: [], lobby: null, inp: {}, cnt: {}, out: {}, banned: new Set(), bc: 0, lastI: '', lost: 0, pub: '', ask: null, host: asHost ? 'me' : null, since: performance.now() }); mode = asHost ? 'host' : 'guest';
     if (asHost) { this.say({ g: code, h: 1, p: null, i: null, s: null, sl: null, mi: null }); this.publish(); }
     else { this.j = Math.random().toString(36).slice(2, 8).padEnd(6, '0'); this.say({ g: code, h: null, lb: null, i: ['', 0], p: { n: this.nick(), c: store.char, j: this.j } }); }
     drawHome();
   },
-  quit(msg = '') { const inGame = screen === 'game'; this.live = false; this.host = null; this.lobby = null; this.seats = []; this.msg = msg; mode = 'local'; this.say({ g: null, h: null, p: null, i: null, s: null, sl: null, lb: null, mi: null }); Room.leave(); this.state = 'ok'; if (inGame) M = view = null; if (inGame || screen === 'setup') show('home'); else drawHome(); },
+  quit(msg = '') { const inGame = screen === 'game'; this.live = false; this.host = null; this.lobby = null; this.seats = []; this.msg = msg; mode = 'local'; this.say({ g: null, h: null, p: null, i: null, s: null, sl: null, lb: null, mi: null }); Link.leave(); this.state = 'ok'; if (inGame) M = view = null; if (inGame || screen === 'setup') show('home'); else drawHome(); },
   mine() { this.say({ p: { n: this.nick(), c: store.char, j: this.j } }); },
   /* ---- Besitzer ---- */
   slot(peer) { return M ? M.slots.findIndex(s => s.peer === peer) : -1; },
   toBot(peer, gone) { const i = this.slot(peer); if (i < 0) return; const s = M.slots[i]; if (s.kind !== 'bot') { s.kind = 'bot'; s.lvl = 2; M.G.players[i].bot = 2; M.G.players[i].ai = { t: 0 }; } if (gone) s.peer = null; },
   drop(s, why) { this.seats.splice(this.seats.indexOf(s), 1); this.toBot(s.peer, true); if (why) this.out[s.j] = why; delete this.cnt[s.peer]; delete this.inp[s.peer]; fixComs(); },
-  kick(peer, ban) { const s = this.seats.find(s => s.peer === peer); if (!s) return; if (ban) { this.banned.add(s.peer); if (s.by) this.banned.add(s.by); } this.drop(s, ban ? 'b' : 'k'); Room.cut(peer, ban); this.ask = null; this.changed(); },
+  kick(peer, ban) { const s = this.seats.find(s => s.peer === peer); if (!s) return; if (ban) { this.banned.add(s.peer); if (s.by) this.banned.add(s.by); } this.drop(s, ban ? 'b' : 'k'); Link.cut(peer, ban); this.ask = null; this.changed(); },
   changed() { this.publish(); drawLobby(); if (screen === 'setup') drawSetup(); },
   hostPeers(peers) {
     const here = peers.filter(p => !p.sameTab && p.presence.g === this.code), now = performance.now(); let dirty = false;
@@ -130,8 +130,8 @@ lobbyPush = () => Net.publish();
 let lobbyKey = '';
 function drawLobby() {
   if (screen !== 'home') return; $('lobby').hidden = !FEAT.online; const inL = Net.live, isH = Net.host === 'me', L = Net.lobby, ok = !Net.busy;
-  $('home').classList.toggle('lob', inL); $('l-out').hidden = inL; $('l-in').hidden = !inL; $('b-quick').hidden = inL && !isH; for (const id of ['b-open', 'b-join']) $(id).disabled = !ok;
-  const st = Net.busy ? 'Verbinde …' : Net.state === 'off' ? 'Keine Verbindung. Ich versuche es weiter …' : inL && Net.lost ? 'Verbindung zum Besitzer unterbrochen. Ich warte kurz …' : inL && !isH ? (L && L.seats.some(s => s[0] === Net.me()) ? 'Map: ' + String(L.map).slice(0, 24) + ', ' + (L.coms || []).length + ' COM. Der Besitzer startet das Spiel.' : performance.now() - Net.since > 3000 ? 'Der Besitzer ist gerade nicht auf der Seite. Ich warte …' : 'Suche die Lobby …') : inL ? (Net.seats.length ? 'Tippe auf Losspielen, um Regeln und Map einzustellen.' : 'Gib deinen Freunden den Code. Sie öffnen dieselbe Seite und tippen ihn ein.') : Net.msg;
+  $('home').classList.toggle('lob', inL); $('l-out').hidden = inL; $('l-ip').hidden = inL || Link !== Direct; $('l-in').hidden = !inL; $('b-quick').hidden = inL && !isH; for (const id of ['b-open', 'b-join']) $(id).disabled = !ok;
+  const st = Net.busy ? 'Verbinde …' : Net.state === 'off' ? 'Keine Verbindung. Ich versuche es weiter …' : inL && Net.lost ? 'Verbindung zum Besitzer unterbrochen. Ich warte kurz …' : inL && !isH ? (L && L.seats.some(s => s[0] === Net.me()) ? 'Map: ' + String(L.map).slice(0, 24) + ', ' + (L.coms || []).length + ' COM. Der Besitzer startet das Spiel.' : performance.now() - Net.since > 3000 ? 'Der Besitzer ist gerade nicht auf der Seite. Ich warte …' : 'Suche die Lobby …') : inL ? (Net.seats.length ? 'Tippe auf Losspielen, um Regeln und Map einzustellen.' : 'Gib deinen Freunden den Code. Sie öffnen dieselbe Seite und tippen ihn ein. Lass diese Seite dabei offen.') : Net.msg;
   if ($('ostat').textContent !== st) $('ostat').textContent = st; $('ostat').hidden = !st; drawCrew(); if (!inL) return;
   if (document.activeElement !== $('nick')) $('nick').value = Net.nick(); $('b-lleave').textContent = isH ? 'Schließen' : 'Verlassen';
   const seats = L ? L.seats.slice(0, 4) : [], k = JSON.stringify([seats, Net.code, Net.ask, isH]); if (k === lobbyKey) return; lobbyKey = k; $('lcode').textContent = Net.code;

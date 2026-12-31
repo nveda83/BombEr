@@ -75,7 +75,7 @@ section.on{display:block}
 .chip.team0{background:#1c5c8c}.chip.team1{background:#8c2c24}
 /* Lobby */
 #lobby{width:min(100%,640px);display:grid;gap:8px}#l-out{display:grid;grid-template-columns:1fr 1fr;gap:12px}#l-out form{display:grid;gap:4px;margin:0}#l-out form div{display:flex;gap:6px}#lobby input{flex:1;min-width:0;font:400 24px "VT323",ui-monospace,monospace;text-transform:uppercase;padding:4px 10px}#lobby #nick{text-transform:none}
-#lobby label{font:400 21px "VT323",ui-monospace,monospace}#ostat{text-align:center;font-size:15px}#l-in{background:var(--plum);border-radius:4px;padding:10px;display:grid;gap:8px}.lhead{display:flex;gap:8px;align-items:center}.lhead b{font:400 34px "VT323",ui-monospace,monospace;letter-spacing:.08em;color:var(--butter)}#lobby .lhead input{max-width:190px;margin-left:auto}
+#lobby label{font:400 21px "VT323",ui-monospace,monospace}#ostat,#l-ip{text-align:center;font-size:15px}#l-in{background:var(--plum);border-radius:4px;padding:10px;display:grid;gap:8px}.lhead{display:flex;gap:8px;align-items:center}.lhead b{font:400 34px "VT323",ui-monospace,monospace;letter-spacing:.08em;color:var(--butter)}#lobby .lhead input{max-width:190px;margin-left:auto}
 #home.lob #lobby{width:min(100%,860px)}#lseats{display:grid;gap:6px 22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.pl{display:flex;gap:8px;align-items:center}.pl canvas{width:40px;flex:none}.pl b,.mate{font:400 23px "VT323",ui-monospace,monospace}.pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .muted{flex:1;font-size:14px}.pl button{padding:4px 10px;min-height:44px;font-size:20px}.pl.gone{opacity:.55}
 #matel{display:flex;flex-wrap:wrap;gap:6px 18px}.mate{display:flex;align-items:center;gap:6px}.mate canvas{width:40px}#crew button:disabled{opacity:.35}
 #b-quick:not([hidden]){display:block}
@@ -166,6 +166,7 @@ kbd{background:var(--paper);color:var(--ink);border-radius:4px;padding:1px 8px;f
       <div id="l-out"><form id="f-open"><label for="mycode">Dein Lobbycode</label><div><input id="mycode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="b-open" class="hot">Öffnen</button></div></form>
         <form id="f-join"><label for="ocode">Lobbycode beitreten</label><div><input id="ocode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button id="b-join">Beitreten</button></div></form></div>
       <div id="l-in" hidden><div class="lhead"><span class="muted">Lobby</span><b id="lcode"></b><input id="nick" maxlength="12" autocomplete="off" aria-label="Dein Name"><button id="b-lleave"></button></div><div id="lseats"></div></div>
+      <p id="l-ip" class="muted">Ihr verbindet eure Geräte direkt. Mitspieler können dabei deine IP-Adresse sehen, also öffne und betritt nur Lobbys von Leuten, die du kennst.</p>
       <p id="ostat" class="muted" role="status"></p>
     </div>
     <div class="big"><button class="go" id="b-quick">Losspielen</button><button id="b-setup">Mehrspieler</button><button id="b-hmaps">Maps bearbeiten</button></div>

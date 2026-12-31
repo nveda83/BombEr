@@ -1,9 +1,9 @@
 /* ===== Oberfläche, Steuerung, Ablauf ===== */
 /* Zurzeit ausgeblendet. Auf true stellen und neu bauen, dann ist die Funktion wieder da. */
-/* Die Online-Lobby gibt es nur auf der eigenen Webseite, nicht auf der Claude-Seite. SERVER bleibt leer, wenn die Seite selbst bei Cloudflare liegt;
-   für GitHub Pages steht hier die Adresse des Dienstes. */
-const SERVER = '';
-const FEAT = { local: false, online: /\.workers\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || (!!SERVER && /\.github\.io$/.test(location.hostname)), editor: true };
+/* Die Online-Lobby gibt es nur auf der eigenen Webseite, nicht auf der Claude-Seite. Bleibt SERVER leer, verbinden sich die Geräte direkt (direct.js).
+   Reserve: Mit der Adresse eines eigenen Cloudflare-Dienstes läuft alles über diesen (room.js, server/worker.js). */
+const SERVER = '', VIA_CF = !!SERVER || /\.workers\.dev$/.test(location.hostname);
+const FEAT = { local: false, online: /\.github\.io$|\.workers\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname), editor: true };
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const press = (e, v) => e.setAttribute('aria-pressed', !!v);

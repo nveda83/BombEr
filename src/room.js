@@ -1,5 +1,5 @@
-/* ===== Verbindung zu den anderen Geräten =====
-   Läuft über den kleinen Vermittlungsdienst in server/worker.js, ohne Anmeldung. Erst beim Öffnen oder Beitreten wird eine Verbindung aufgebaut.
+/* ===== Verbindung zu den anderen Geräten über Cloudflare =====
+   Reserve, zurzeit nicht in Gebrauch: Benutzt wird die direkte Verbindung in direct.js. Läuft über den kleinen Vermittlungsdienst in server/worker.js, ohne Anmeldung. Erst beim Öffnen oder Beitreten wird eine Verbindung aufgebaut.
    Die Lobby (net.js) braucht davon: enter, leave, cut, me, peers, presence, onPeers, onState, onDead. */
 const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join('');
 const Room = {
@@ -34,6 +34,7 @@ const Room = {
     if (!m.from) return; let o = this.others.get(m.from); if (!o) this.others.set(m.from, o = { by: m.by, p: {} }); const back = now - (o.at || 0) > 7000; o.at = now;
     if (m.d) { if (m.full) o.p = {}; for (const k in m.d) if (m.d[k] === null) delete o.p[k]; else o.p[k] = m.d[k]; this.onPeers(); } else if (back) this.onPeers();
   },
+  wake() { if (this.ws) this.beat(); else { clearTimeout(this.redial); this.dial(); } },
   me() { return this.self; },
   peers() { const now = performance.now(), l = [{ peer: this.self, by: '', sameTab: true, presence: this.mine }]; for (const [peer, o] of this.others) if (now - o.at < 7000) l.push({ peer, by: o.by, sameTab: false, presence: o.p }); return l; },
   presence(d) {
@@ -45,4 +46,3 @@ const Room = {
   leave() { if (this.role === 'host') this.put({ end: 1 }); this.drop(); },
   drop() { this.want = this.up = false; clearInterval(this.timer); clearTimeout(this.redial); const w = this.ws; this.ws = null; if (w) try { w.close(); } catch (e) {} },
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Room.want) { if (Room.ws) Room.beat(); else { clearTimeout(Room.redial); Room.dial(); } } });

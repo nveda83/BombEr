@@ -8,8 +8,8 @@ Das Spiel läuft komplett im Browser und braucht keine Anmeldung. Eigene Maps bl
 
 - `index.html`: das fertige Spiel. Diese Datei zeigt GitHub Pages an.
 - `src/`: der Quelltext
-- `server/worker.js`: vermittelt die Online-Lobbys bei Cloudflare
-- `wrangler.jsonc`, `.assetsignore`: Einstellungen für Cloudflare, ohne Zugangsdaten
+- `lib/`: PeerJS (MIT-Lizenz) für die Online-Lobby
+- `server/`, `wrangler.jsonc`, `.assetsignore`: Reserve für einen eigenen Dienst bei Cloudflare, zurzeit nicht gebraucht
 - `build.sh`: baut aus `src/` die `index.html`
 - `tests/`: automatische Tests
 
@@ -19,10 +19,12 @@ Das Spiel läuft komplett im Browser und braucht keine Anmeldung. Eigene Maps bl
 
 Aus dem Hauptordner starten, zum Beispiel `node tests/unit.js`. Die Tests im Browser (`t*.js`) brauchen Playwright. `tests/web.js` prüft das Spiel als normale Webseite: Start ohne Anmeldung und das Speichern eigener Maps.
 
-Der Mehrspieler-Test `tests/t20.js` braucht den Dienst auf dem eigenen Rechner: `npx wrangler dev --port 8799 --ip 127.0.0.1`.
+`tests/t20.js` prüft den Mehrspieler, `tests/nat.js` die Meldung bei Netzen ohne Weg zueinander. Beide brauchen zusätzlich `npm i peer`.
 
 ## Online spielen
 
-Cloudflare liefert das Spiel aus und vermittelt die Lobbys, beides aus diesem Repository. Dazu bei Cloudflare unter „Workers & Pages“ das Repository als Anwendung mit dem Namen `knallbande` verbinden. Gespeichert werden nur der Besitzer einer Lobby und ihre Sperren, als zufällige Kennungen und nur, solange die Lobby offen ist.
+Das Spiel läuft auf GitHub Pages. Wer eine Lobby öffnet, verbindet sich über den öffentlichen Vermittlungsserver von PeerJS direkt mit den Geräten der Mitspieler. Ein Konto braucht niemand.
 
-Auf GitHub Pages läuft das Spiel auch, dort aber ohne Online-Lobby, solange in `src/main.js` bei `SERVER` keine Adresse steht.
+- Mitspieler können bei direkten Verbindungen die IP-Adresse des anderen Geräts sehen.
+- Zwischen manchen Netzen klappt die direkte Verbindung nicht. Das Spiel zeigt dann eine Meldung.
+- Der Besitzer der Lobby muss die Seite offen lassen.

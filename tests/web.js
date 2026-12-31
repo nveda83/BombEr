@@ -6,7 +6,7 @@ const url=`http://127.0.0.1:${srv.address().port}/spiel/`,dir=fs.mkdtempSync(pat
 const open=async()=>{const c=await chromium.launchPersistentContext(dir,{viewport:{width:1366,height:690}}),p=c.pages()[0]||await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('request',r=>hosts.add(new URL(r.url()).hostname));await p.goto(url);await p.waitForTimeout(400);return[c,p]};
 try{
  let [c,p]=await open();
- ok('Titel',await p.title()==='Knallbande');ok('ohne Claude',await p.evaluate(()=>!window.claude));ok('Lobby da, aber noch nicht verbunden',await p.isVisible('#lobby')&&await p.evaluate(()=>!Room.ws));
+ ok('Titel',await p.title()==='Knallbande');ok('ohne Claude',await p.evaluate(()=>!window.claude));ok('Lobby da, aber noch nicht verbunden',await p.isVisible('#lobby')&&await p.evaluate(()=>!Room.ws&&!Direct.peer&&!window.Peer));
  await p.click('#b-hmaps');await p.click('#tpl button');await p.locator('#tpl button').first().click();await p.fill('#ename','Testmap');
  await p.locator('#pal button[aria-label="Wand"]').click();const q=await p.evaluate(()=>{const r=ec.getBoundingClientRect(),d=ec.width/r.width;return[r.left+(eox+6.5*es)/d,r.top+(eoy+4.5*es)/d]});await p.mouse.click(...q);
  await p.click('#b-save');await p.waitForTimeout(200);ok('Map gespeichert',await p.evaluate(()=>store.maps.length===1),await p.textContent('#emsg'));await c.close();
