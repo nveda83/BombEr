@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Knallbande</title>
+<meta name="claude:search" content="Knallbande ist ein Bomben-Arena-Spiel im alten Pixel-Stil für Handy und PC. Fünf Tiere (Axolotl, Ente, Hase, Kater, Frosch) legen Bomben in einem Raster, sprengen Wände und sammeln Fähigkeiten. Man spielt gegen ein bis vier Computergegner in drei Stärken, auf zwölf Karten in drei Größen mit Förderbändern, Klappen, Tunneln und Katapulten. Retro-Arcade, Party-Spiel, bomb arena game, maze blaster.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Pixelify+Sans:wght@700&family=VT323&display=swap">
+<style>
+:root{--ink:#2a1030;--plum:#3a1840;--red:#e8402c;--butter:#ffd15a;--paper:#fff4dc;--line:#5b3362;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--paper);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h1,h2,h3{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;line-height:1.05;margin:0}
+h2,h3{font-family:"VT323",ui-monospace,monospace;font-weight:400}h2{font-size:clamp(34px,6vw,44px)}h3{font-size:26px}p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+canvas.px,.maps canvas,#sky,.mine canvas,.bomb canvas{image-rendering:pixelated}
+button{cursor:pointer;border:3px solid #181020;font-family:"VT323",ui-monospace,monospace;font-size:23px;line-height:1;font-weight:400!important;border-radius:4px;min-height:46px;padding:8px 18px;font-weight:800;background:var(--line);color:var(--paper);box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .06s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+button.go{background:var(--butter);color:var(--ink);box-shadow:0 5px 0 #b9811c}
+button.hot{background:var(--red);box-shadow:0 5px 0 #94200f}
+button.ic{width:46px;padding:0;display:inline-grid;place-items:center;flex:none}
+button.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+button.off{opacity:.5}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+select,input,textarea{background:#24102b;border:2px solid var(--line);border-radius:4px;min-height:46px;padding:6px 12px;font-size:16px;width:100%}
+input,textarea{-webkit-user-select:text;user-select:text}
+section{position:absolute;inset:0;display:none;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+section.on{display:block}
+.in{max-width:1040px;margin:0 auto;display:grid;gap:18px}
+.bar{display:flex;align-items:center;gap:12px}.bar h2{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:#d5bfd0;font-size:15px}
+.err{color:#ffb09f;font-weight:700}
+/* Start */
+#home{padding:0}#home.on{display:grid;grid-template-rows:minmax(330px,1fr) auto}#home.lob.on{grid-template-rows:minmax(max(230px,34vh),1fr) auto}#home.lob #poster{min-height:0}#home.lob #crew canvas{max-width:min(120px,18vh)}#home.lob h1{font-size:clamp(44px,10vmin,90px);top:2vh}
+#poster{position:relative;overflow:hidden;min-height:330px}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+#home h1{position:absolute;left:0;right:0;top:max(4.5vh,env(safe-area-inset-top));text-align:center;font-size:clamp(54px,15vmin,130px);color:var(--paper);text-shadow:0 .05em 0 #94200f,0 .09em 0 var(--ink)}
+#crew{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;justify-content:center;width:min(100%,900px);padding:0 6px}
+#crew button{flex:1;border:0;background:none;box-shadow:none;padding:0;border-radius:4px;position:relative;display:grid;justify-items:center;color:var(--paper)}
+#crew canvas{width:100%;max-width:min(150px,24vh);transform-origin:50% 90%}
+#crew b{font-size:15px;padding:1px 10px;border-radius:4px}
+#crew [aria-pressed=true] canvas{transform:scale(1.22)}#crew [aria-pressed=true] b{background:var(--butter);color:var(--ink)}
+#menu{background:var(--ink);padding:16px max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:12px;justify-items:center}
+#menu .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,640px)}
+#menu .go{grid-column:1/-1;font:400 34px "VT323",ui-monospace,monospace;min-height:64px}
+#menu .big button:not(.go){padding:8px 6px}
+/* Einrichten */
+.slots{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.slot{display:grid;grid-template-columns:58px 1fr;gap:4px 10px;align-items:center;background:var(--plum);border-radius:4px;padding:8px 12px 8px 6px}
+.slot canvas{width:58px;grid-row:1/3}.slot b{font-size:16px}.slot .sel{display:flex;gap:6px}.slot select{min-height:44px;padding:4px 8px}
+.slot.none canvas{opacity:.35}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px}
+.maps button{padding:6px 6px 9px;text-align:left;background:var(--plum);display:grid;gap:5px;align-content:start}
+.maps canvas,.maps .dice{width:100%;aspect-ratio:13/11;border-radius:4px;display:grid;place-items:center;background:var(--red)}
+.maps .dice svg{width:56%}.maps small{font-weight:500;color:#d5bfd0;font-size:13px;line-height:1.25}
+.maps [aria-pressed=true]{background:var(--butter);color:var(--ink)}.maps [aria-pressed=true] small{color:#5d3b1a}
+.seg{display:flex;gap:6px}.seg button{padding:6px 14px;min-width:48px}.seg [aria-pressed=true]{background:var(--butter);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:14px 34px}.opts>div{display:grid;gap:6px}
+.stick2{position:sticky;bottom:calc(-1*max(20px,env(safe-area-inset-bottom)));padding-bottom:max(18px,env(safe-area-inset-bottom))!important;background:linear-gradient(transparent,var(--ink) 30%);padding:18px 0 4px;display:grid}
+.stick2 button{font:400 30px "VT323",ui-monospace,monospace;min-height:60px}
+#solo{margin:0;max-width:none}.maps small{font-size:17px!important;line-height:1!important}
+#o-char{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:520px}#o-char button{padding:4px 0;display:grid;justify-items:center;font-size:20px;background:var(--plum)}#o-char canvas{width:48px}#o-char [aria-pressed=true]{background:var(--butter);color:var(--ink)}
+#o-com{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.com{display:grid;grid-template-columns:52px 1fr;gap:0 10px;align-items:center;background:var(--plum);padding:8px 10px}.com canvas{width:52px;grid-row:1/3}.pick{grid-column:1/3;display:flex;gap:6px;margin-top:8px}.pick button{flex:1;min-width:0;padding:3px 0;display:grid;place-items:center}.com .pick canvas{width:32px;grid-row:auto}.pick [aria-pressed=true]{background:var(--butter)}.pick button:disabled{opacity:.28}.com b{font:400 23px "VT323",monospace}
+#steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#steps button{padding:4px;background:var(--plum);box-shadow:none;min-height:44px}#steps button:disabled{opacity:.5}#steps [aria-current]{background:var(--red);opacity:1}
+#rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:10px}.rule{background:var(--plum);padding:12px 14px;display:grid;gap:8px;align-content:space-between}
+.seg{flex-wrap:wrap}.seg.mid{justify-content:center}.seg.mid button{padding:6px 8px;font-size:21px}
+#reelw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}#reel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;padding:6px 0}#reel::-webkit-scrollbar{display:none}
+#reelw{--cw:min(74vw - 110px,380px,56vh)}#reel::before,#reel::after{content:"";flex:0 0 calc(50% - var(--cw)/2 - 14px)}.mcard{flex:0 0 var(--cw);scroll-snap-align:center;display:grid;gap:4px;justify-items:center;text-align:center;align-content:start;opacity:.45;cursor:pointer}.mcard.on{opacity:1}
+.mcard canvas,.mcard .dice{width:calc(100% - 12px);margin:6px;aspect-ratio:13/11;height:auto;image-rendering:pixelated}.mcard .dice{display:grid;place-items:center;background:var(--red)}.mcard .dice svg{height:50%}.mcard h3{font-size:30px}.mcard.on canvas,.mcard.on .dice{outline:4px solid var(--butter);outline-offset:2px}#mpos{text-align:center;font:400 24px "VT323",monospace}
+@media(max-width:600px){#reelw{--cw:min(100vw - 176px,50vh);gap:4px}}
+#step0,#step0 .in{margin:0;max-width:none}.card .row canvas{width:min(110px,30vw)}
+@media(orientation:landscape) and (max-height:480px){#setup .in{gap:6px}#steps,#mpos,.mcard p{display:none}#reelw{--cw:42vh}.mcard h3{font-size:22px}.stick2 button{min-height:44px}.stick2{padding-top:4px}#setup .bar h2{font-size:28px}#setup .bar .ic{min-height:36px}#o-size button{min-height:38px}}
+.chip.team0{background:#1c5c8c}.chip.team1{background:#8c2c24}
+/* Lobby */
+#lobby{width:min(100%,640px);display:grid;gap:8px}#l-out{display:grid;grid-template-columns:1fr 1fr;gap:12px}#l-out form{display:grid;gap:4px;margin:0}#l-out form div{display:flex;gap:6px}#lobby input{flex:1;min-width:0;font:400 24px "VT323",ui-monospace,monospace;text-transform:uppercase;padding:4px 10px}#lobby #nick{text-transform:none}
+#lobby label{font:400 21px "VT323",ui-monospace,monospace}#ostat{text-align:center;font-size:15px}#l-in{background:var(--plum);border-radius:4px;padding:10px;display:grid;gap:8px}.lhead{display:flex;gap:8px;align-items:center}.lhead b{font:400 34px "VT323",ui-monospace,monospace;letter-spacing:.08em;color:var(--butter)}#lobby .lhead input{max-width:190px;margin-left:auto}
+#home.lob #lobby{width:min(100%,860px)}#lseats{display:grid;gap:6px 22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.pl{display:flex;gap:8px;align-items:center}.pl canvas{width:40px;flex:none}.pl b,.mate{font:400 23px "VT323",ui-monospace,monospace}.pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .muted{flex:1;font-size:14px}.pl button{padding:4px 10px;min-height:44px;font-size:20px}.pl.gone{opacity:.55}
+#matel{display:flex;flex-wrap:wrap;gap:6px 18px}.mate{display:flex;align-items:center;gap:6px}.mate canvas{width:40px}#crew button:disabled{opacity:.35}
+#b-quick:not([hidden]){display:block}
+@media(max-width:520px){#l-out form div{flex-direction:column}#lobby .lhead input{max-width:none}.pl button{padding:4px 7px}}
+/* Einstellungen am PC: so groß, wie das Fenster es hergibt */
+@media(pointer:fine) and (min-width:900px) and (min-height:560px){
+ #setup{--f:clamp(22px,min(1.9vw,3.35vh),46px)}#setup.on{display:grid;align-content:safe center}#setup>.in{width:min(94vw,calc(var(--f)*52));max-width:none;gap:calc(var(--f)*.55)}
+ #setup button{font-size:var(--f);min-height:calc(var(--f)*1.9);padding:calc(var(--f)*.25) calc(var(--f)*.7)}#setup h2{font-size:calc(var(--f)*1.8)}#setup h3{font-size:calc(var(--f)*1.2)}#setup .muted{font-size:max(15px,calc(var(--f)*.66))}
+ #setup .ic{width:calc(var(--f)*2);padding:0}#setup .ic svg{width:calc(var(--f)*1.1);height:calc(var(--f)*1.1)}#setup .stick2 button{font-size:calc(var(--f)*1.3);min-height:calc(var(--f)*2.3)}
+ #o-char{max-width:calc(var(--f)*30)}#setup #o-char button{padding:4px 0;font-size:calc(var(--f)*.9)}#o-char canvas{width:calc(var(--f)*2.6)}
+ #o-com{grid-template-columns:repeat(2,minmax(0,1fr))}.com{grid-template-columns:calc(var(--f)*2.6) 1fr}.com canvas{width:calc(var(--f)*2.5)}.com b{font-size:var(--f)}#setup .pick button{padding:3px 0}.com .pick canvas{width:calc(var(--f)*1.5)}
+ #solo{grid-template-columns:auto 1fr;gap:calc(var(--f)*.55) calc(var(--f)*1.6)!important;align-items:start}#mates,#o-com{grid-column:1/-1}#o-char{width:calc(var(--f)*21)}#solo>div:not(#mates):not(#o-com){display:grid;gap:calc(var(--f)*.35)}
+ #setup #ownmaps button{font-size:calc(var(--f)*.95)}#gearbox summary,#gearbox summary b,#gsum{font-size:calc(var(--f)*1.05)!important}.stepper b,.stepper button{font-size:calc(var(--f)*1.25)}#setup .stepper button{width:calc(var(--f)*2.2)}#setup .seg button{padding-left:calc(var(--f)*.55);padding-right:calc(var(--f)*.55)}#rules{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--f)*.5)}
+ #reelw{--cw:min(46vw,40vh)}
+ #menu{--g:clamp(23px,min(1.6vw,3vh),38px)}#menu button,#lobby input,#lobby label,#lobby .pl b{font-size:var(--g)}#menu .go{font-size:calc(var(--g)*1.4)}#menu .big,#lobby{width:min(100%,calc(var(--g)*29))}#ostat{font-size:max(15px,calc(var(--g)*.62))}#mpos{font-size:var(--f)}
+}
+/* Spiel */
+#game{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;touch-action:none}
+#game.on{display:grid;grid:"p2" auto "hud" auto "own" auto "cv" minmax(0,1fr) "p1" auto/minmax(0,1fr)}
+#hud{grid-area:hud;display:flex;align-items:center;gap:6px;padding:6px 10px;justify-content:center}
+#chips{display:flex;gap:5px;flex:1;justify-content:center}
+.chip{display:flex;align-items:center;gap:1px;background:rgba(0,0,0,.32);border-radius:4px;padding:1px 8px 1px 2px;font-weight:800;font-size:17px;border:2px solid transparent}
+.chip canvas{width:32px;height:32px}.chip.dead{opacity:.35}.chip.me{border-color:#fff}
+#clock{font:400 28px "VT323",ui-monospace,monospace;min-width:58px;text-align:center}#clock.hurry{color:#ffb09f}
+#cvw{grid-area:cv;position:relative;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pad{display:none;touch-action:none}
+#game.t1 #p1,#game.t2 #p1,#game.t2 #p2{display:flex}
+.pad{height:min(37vh,270px);padding:4px 14px 12px;gap:12px}
+#p1{grid-area:p1}#p2{grid-area:p2;transform:rotate(180deg)}#game.t2 .pad{height:min(24vh,190px)}
+.stick{flex:1.35;position:relative;border-radius:4px;background:rgba(0,0,0,.2);display:grid;place-items:center}
+.stick i{width:118px;height:118px;border-radius:4px;background:rgba(0,0,0,.24);position:absolute;pointer-events:none}
+.stick i::before,.stick i::after{content:"";position:absolute;background:rgba(255,255,255,.17);border-radius:4px;inset:14px 46px}.stick i::after{inset:46px 14px}
+.stick u{width:54px;height:54px;border:4px solid #181020;border-radius:4px;background:var(--paper);position:absolute;box-shadow:0 5px 0 rgba(0,0,0,.35);pointer-events:none}
+.btns{flex:1;display:flex;flex-direction:column;gap:10px}
+.bomb{flex:1;border-radius:4px;background:var(--red);box-shadow:inset 0 -9px 0 #a92714;display:grid;place-items:center;padding:0;transition:none;touch-action:none}
+.bomb.dn,.bomb:active{transform:none;background:#ff6a50;box-shadow:inset 0 -3px 0 #a92714}.bomb canvas{width:min(94px,60%);pointer-events:none}
+#game.lefty .pad{flex-direction:row-reverse}
+@media(orientation:landscape){
+ #game.t1.on{grid:"hud hud hud" auto "s own b" auto "s cv b" minmax(0,1fr)/minmax(120px,1fr) minmax(0,62vw) minmax(120px,1fr)}
+ #game.t1 #p1{display:contents}#game.t1 .stick,#game.t1 .btns{margin:4px 10px 12px;height:auto;align-self:stretch}
+ #game.t1 .stick{grid-area:s}#game.t1 .btns{grid-area:b}#game.t1.lefty .stick{grid-area:b}#game.t1.lefty .btns{grid-area:s}
+ #game.t2.on{grid:"hud hud hud" auto "p1 own p2" auto "p1 cv p2" minmax(0,1fr)/minmax(120px,1fr) minmax(0,60vw) minmax(120px,1fr)}
+ #game.t2 .pad{height:auto;flex-direction:column;transform:none;padding:4px 10px 12px}
+}
+@media(orientation:landscape) and (max-height:480px){#hud{padding:3px 10px}.chip canvas{width:26px;height:26px}#hud .ic{min-height:36px;width:40px}#own{position:absolute;left:max(10px,env(safe-area-inset-left));top:6px;max-width:32vw;justify-content:flex-start}
+ #home h1{font-size:15vh;top:3vh}#poster{min-height:58vh}#menu{padding-top:10px;padding-bottom:10px;gap:8px}#menu .big{width:min(100%,520px)}#menu .go{font-size:21px;min-height:50px}#menu .foot{display:none}}
+.chip,#crew b,.slot b{font-family:"VT323",monospace;font-weight:400;font-size:22px!important}
+#own{grid-area:own;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;padding:2px 8px 4px;font:400 22px "VT323",monospace;min-height:28px}#own span{display:flex;align-items:center;gap:3px}#own canvas{width:22px;height:22px}
+#ovl{position:absolute;inset:0;display:none;place-items:center;background:rgba(32,8,38,.62);padding:16px;z-index:3}#ovl.on{display:grid}
+.card{background:var(--plum);border-radius:4px;padding:20px 24px;text-align:center;display:grid;gap:12px;justify-items:center;max-width:460px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.35);max-height:100%;overflow:auto}
+.card>canvas{width:min(150px,24vh)}.card .row{justify-content:center}
+.score{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.score span{display:flex;align-items:center;font-weight:800}.score canvas{width:38px}
+/* Editor */
+#edit{overflow:hidden}#edit.on{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:10px}#edit .bar input{flex:1;min-width:0;font:400 24px "VT323",ui-monospace,monospace}#edit button{min-height:44px;padding:6px 12px;font-size:21px}#edit .ic{padding:0}
+#ecw{position:relative;touch-action:none}#ec{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#eside{display:grid;gap:8px;align-content:start;min-width:0}#edit #etabs button{padding:4px 10px;min-height:40px;font-size:20px}#etabs{display:flex;gap:6px;flex-wrap:nowrap}#etabs button:not(.ic){flex:1;white-space:nowrap}#etabs .add{background:none;border:2px dashed var(--butter);color:var(--butter);box-shadow:none}#edit #etabs .ic{padding:0;width:42px}
+#pal{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}#edit #pal button{padding:4px 2px;display:grid;justify-items:center;align-content:start;gap:2px;background:var(--plum);font-size:16px;min-width:0}#edit #pal [aria-pressed=true]{background:var(--butter);color:var(--ink)}#pal canvas{width:min(100%,40px);height:auto}
+#etool{gap:6px;flex-wrap:nowrap}#etool #b-test{flex:1}#emsg{min-height:44px;line-height:22px;font-size:15px}#etip{font-size:15px;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ownmaps{justify-content:center}#ownmaps button{font-size:21px}
+#menu #b-hmaps{grid-column:1/-1}#ipal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:5px;background:var(--plum);border-radius:4px}#edit #ipal button{padding:3px;min-width:0;display:grid;place-items:center}#edit #ipal [aria-pressed=true]{background:var(--butter)}#ipal canvas{width:min(100%,38px);height:auto}
+#edit #etabs [aria-pressed=true]{background:var(--butter);color:var(--ink)}#edit #pal .bin[aria-pressed=true]{background:var(--red);color:#fff}#ecw.del{outline:4px solid var(--red);outline-offset:-2px;border-radius:4px}
+#gearbox{background:var(--plum);padding:0 14px;margin-top:10px}#gearbox summary{cursor:pointer;font:400 23px/1.2 "VT323",monospace;padding:12px 0;min-height:46px}#gearbox summary b{font-weight:400}#gsum{color:var(--butter);margin-left:10px}#gearbox p{margin:0 0 6px}#gear,.gearg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:6px 22px;padding-bottom:12px}#gear .rule,.gearg .rule{padding:6px 0;align-content:start}
+.stepper{display:flex;align-items:center;gap:8px}#setup{scroll-padding-bottom:110px}.stepper input{padding:0!important;border:0;background:none;flex:1;min-width:60px;width:100px;height:44px;margin:0;accent-color:var(--butter);cursor:pointer}.stepper button{flex:none}.stepper b{font:400 30px "VT323",monospace;min-width:1.6em;text-align:center}.stepper button{width:52px;padding:0;font-size:30px}
+#eset{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(32,8,38,.62);padding:12px}#eset .card{max-width:640px;justify-items:stretch;text-align:left}#eset #b-esetok{justify-self:center;min-width:180px}#esizes{display:grid;gap:12px}.erow{display:grid;gap:6px}.erow b{font:400 24px "VT323",monospace}.erow p{margin:0;font-size:15px}.erow .row{gap:8px;justify-content:flex-start}
+.own1{display:grid;gap:6px;align-content:start}.own1>button:last-child{text-align:center;display:block;padding:6px;background:var(--line);min-height:44px}.own1>button.hot:last-child{background:var(--red)}.maps button>*{min-width:0;overflow-wrap:anywhere}.plus{aspect-ratio:13/11;display:grid;place-items:center;border:4px dashed var(--butter);border-radius:4px;color:var(--butter)}.plus svg{width:44%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:square}
+@media(max-width:640px){#edit .bar{gap:6px}#edit .bar button{padding:6px 8px}#pal span{display:none}#etip{font-size:14px;min-height:20px}}
+/* hochkant: Platz für die Extras bleibt immer frei, damit das Feld beim Wechseln nicht springt */
+@media(orientation:portrait){#etabs{grid-row:1}#etool{grid-row:2}#pal{grid-row:3}#ipal{grid-row:4}#ipal[hidden]{display:grid!important;visibility:hidden;min-height:44px}#ipal canvas{width:32px}#etip,#emsg{grid-row:5;grid-column:1}#etip{white-space:normal!important}#eside:has(#emsg:not(:empty)) #etip{visibility:hidden}}
+@media(orientation:landscape){#edit.on{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(300px,36vw,620px);gap:10px 18px}#edit .bar{grid-column:1/-1}#eside{overflow-y:auto;padding:0 4px 8px 0}#pal{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
+@media(orientation:landscape) and (max-height:480px){#edit.on{gap:6px 12px}#pal{grid-template-columns:repeat(6,minmax(0,1fr))}#pal span{display:none}#edit button{min-height:40px}}
+@media(pointer:fine) and (min-width:900px) and (min-height:560px){#edit,#maps{--f:clamp(21px,min(1.75vw,3.1vh),40px)}#edit button,#edit .bar input,#maps button{font-size:var(--f)}#edit #etabs button{font-size:calc(var(--f)*.92)}#edit #pal button{font-size:calc(var(--f)*.72)}#pal{grid-template-columns:repeat(auto-fill,minmax(calc(var(--f)*4.3),1fr))}#pal canvas{width:calc(var(--f)*1.9)}#eset .card{max-width:min(86vw,calc(var(--f)*30))}.erow b{font-size:calc(var(--f)*1.05)}.erow p{font-size:max(15px,calc(var(--f)*.68))}#eset h2{font-size:calc(var(--f)*1.4)}#eset h3{font-size:calc(var(--f)*1.05)}#maps .maps small{font-size:max(17px,calc(var(--f)*.7))!important}#etip,#emsg{font-size:max(15px,calc(var(--f)*.68));line-height:1.35;min-height:1.4em;white-space:normal}
+ #maps .in{max-width:min(94vw,1500px)}#maps .maps{grid-template-columns:repeat(auto-fill,minmax(max(170px,14vw),1fr))}#maps .muted{font-size:max(16px,calc(var(--f)*.68))}}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px 34px}.help>div{display:grid;gap:8px;align-content:start}
+.it{display:flex;gap:12px;align-items:center}.it canvas{width:44px;flex:none}
+kbd{background:var(--paper);color:var(--ink);border-radius:4px;padding:1px 8px;font:800 14px Figtree,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.code{font:400 56px "VT323",ui-monospace,monospace;letter-spacing:.12em;color:var(--butter)}
+.mine{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.mine>div{display:grid;grid-template-columns:112px 1fr;gap:10px;background:var(--plum);border-radius:4px;padding:10px;align-items:start}
+.mine canvas{width:112px;border-radius:4px}.mine button{min-height:44px;padding:6px 12px;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}.panel{background:var(--plum);border-radius:4px;padding:16px;display:grid;gap:12px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="home">
+  <div id="poster"><canvas id="sky" aria-hidden="true"></canvas><h1>Knallbande</h1><div id="crew" role="group" aria-label="Deine Figur"></div></div>
+  <div id="menu">
+    <div id="lobby" hidden>
+      <div id="l-out"><form id="f-open"><label for="mycode">Dein Lobbycode</label><div><input id="mycode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="b-open" class="hot">Öffnen</button></div></form>
+        <form id="f-join"><label for="ocode">Lobbycode beitreten</label><div><input id="ocode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button id="b-join">Beitreten</button></div></form></div>
+      <div id="l-in" hidden><div class="lhead"><span class="muted">Lobby</span><b id="lcode"></b><input id="nick" maxlength="12" autocomplete="off" aria-label="Dein Name"><button id="b-lleave"></button></div><div id="lseats"></div></div>
+      <p id="ostat" class="muted" role="status"></p>
+    </div>
+    <div class="big"><button class="go" id="b-quick">Losspielen</button><button id="b-setup">Mehrspieler</button><button id="b-hmaps">Maps bearbeiten</button></div>
+    <div class="row foot"><button class="ic" id="b-snd" aria-label="Geräusche an oder aus"></button><button class="ic" id="b-mus" aria-label="Musik an oder aus"></button><button class="ic" id="b-full" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="b-help">So geht’s</button></div>
+  </div>
+</section>
+
+<section id="setup"><div class="in">
+  <div class="bar"><button class="ic" id="b-sback" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="s-title">Wer spielt mit?</h2></div>
+  <nav id="steps" aria-label="Schritte"></nav>
+  <div id="step0" class="in"><div id="solo" class="in"><div class="in"><h3>Deine Figur</h3><div id="o-char"></div></div><div id="mates" hidden><h3>Aus deiner Lobby</h3><div id="matel"></div></div><div class="in"><h3>Computergegner</h3><div class="seg" id="o-count"></div><p class="muted" id="comhint"></p></div><div id="o-com"></div></div>
+    <div class="slots" id="slots" hidden></div><p class="muted" id="ctlhint" hidden></p></div>
+  <div id="step1" hidden><div id="rules"></div><details id="gearbox"><summary><b>Startausrüstung</b> <span id="gsum">Normal</span></summary><p class="muted">Damit beginnt jede Runde, ohne dass man es einsammeln muss. Gilt für alle, auch für die COM.</p><p id="gown" hidden></p><div id="gear"></div></details></div>
+  <div id="step2" class="in" hidden><div class="seg mid" id="o-size" role="group" aria-label="Größe"></div><div class="row" id="ownmaps"><button id="b-own">Bearbeiten</button></div>
+    <div id="reelw"><button class="ic" id="m-prev" aria-label="Vorige Map"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="reel"></div><button class="ic" id="m-next" aria-label="Nächste Map"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><p id="mpos" role="status"></p></div>
+  <div class="stick2"><p class="err" id="s-err" role="status"></p><button class="go" id="b-next">Weiter</button><button class="go" id="b-start">Los geht’s</button></div>
+</div></section>
+
+<section id="game">
+  <div class="pad" id="p2"><div class="stick"><i></i><u></u></div><div class="btns"><button class="bomb" aria-label="Bombe Spieler 2"></button></div></div>
+  <div id="hud"><div id="chips"></div><div id="clock">2:00</div><button class="ic" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  <div id="own"></div>
+  <div id="cvw"><canvas id="cv"></canvas></div>
+  <div class="pad" id="p1"><div class="stick"><i></i><u></u></div><div class="btns"><button class="bomb" aria-label="Bombe"></button></div></div>
+  <div id="ovl" role="dialog" aria-live="polite"></div>
+</section>
+
+<section id="maps"><div class="in">
+  <div class="bar"><button class="ic" id="b-nback" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="n-title">Deine Maps</h2></div>
+  <p class="muted" id="n-hint"></p><div class="maps" id="tpl"></div>
+</div></section>
+
+<section id="edit">
+  <div class="bar"><button class="ic" id="b-eback" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="ename" maxlength="24" aria-label="Name der Map"><button class="ic" id="b-eset" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2M5.3 5.3l2.2 2.2M16.5 16.5l2.2 2.2M5.3 18.7l2.2-2.2M16.5 7.5l2.2-2.2"/><circle cx="12" cy="12" r="6.6"/></svg></button><button class="go" id="b-save">Speichern</button></div>
+  <div id="ecw"><canvas id="ec"></canvas></div>
+  <div id="eside"><div id="etabs" role="group" aria-label="Größe bearbeiten"></div>
+    <div class="row" id="etool"><button class="ic" id="b-undo" aria-label="Rückgängig" title="Zurück (Strg+Z)"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8"/></svg></button><button class="ic" id="b-redo" aria-label="Wiederholen" title="Wieder vor (Strg+Y)"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 8"/></svg></button><button id="b-clear">Leeren</button><button id="b-test">Testen</button></div>
+    <div id="pal" role="group" aria-label="Bausteine"></div><div id="ipal" role="group" aria-label="Welches Extra" hidden></div><p id="etip" class="muted"></p>
+    <p id="emsg" class="muted" role="status"></p></div>
+  <div id="eset" hidden><div class="card" role="dialog" aria-label="Einstellungen der Map"><h2>Einstellungen</h2><h3>Womit startet man auf dieser Map?</h3><div class="seg" id="egearon" role="group" aria-label="Startausrüstung"></div><div id="egear" class="gearg"></div><h3>Extras aus Wänden, in die du nichts gelegt hast</h3><div class="seg" id="edry" role="group" aria-label="Extras aus den anderen Wänden"></div><h3>Beim Bauen spiegeln</h3><div class="seg" id="emir" role="group" aria-label="Spiegeln"></div><button class="go" id="b-esetok">Fertig</button></div></div>
+</section>
+
+
+<section id="help"><div class="in">
+  <div class="bar"><button class="ic" data-go="home" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>So geht’s</h2></div>
+  <div class="help">
+    <div><h3>Ziel</h3><p>Leg Bomben, spreng Wände weg und erwisch die anderen. Wer als Letzter steht, gewinnt die Runde. Läuft die Zeit ab, fallen von außen Blöcke ins Feld. Am Anfang reicht deine Explosion nur ein Feld weit.</p>
+      <h3>Rache als Kästchen</h3><p>Diese Regel ist am Anfang aus. Schaltest du sie ein, läufst du nach dem Ausscheiden als kleines Kästchen im Spielfeld weiter und legst Bomben. Feuer macht dir dann nichts mehr aus, gewinnen kannst du als Kästchen aber nicht. Mit „Mit Rückkehr“ kommst du zurück ins Spiel, wenn du jemanden triffst.</p>
+      <h3>Handy</h3><p>Links ziehen zum Laufen, rechts der rote Knopf für Bomben.</p><div class="row"><button id="b-left"></button></div>
+      <div id="h-online"><h3>Online mit Freunden</h3><p>Denk dir auf dem Startbildschirm einen Lobbycode aus und öffne die Lobby. Deine Freunde öffnen dieselbe Seite, tippen den Code bei „Lobbycode beitreten“ ein und erscheinen in der Liste. Wer die Lobby geöffnet hat, stellt alles ein, startet das Spiel und kann Spieler kicken oder bannen.</p></div>
+      <h3>PC</h3><p>Laufen mit <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> oder den Pfeiltasten. Bombe: <kbd>Leertaste</kbd> oder <kbd>Enter</kbd>. Pause: <kbd>Esc</kbd>.</p></div>
+    <div><h3>Was in den Wänden steckt</h3><div id="hitems" class="in" style="gap:8px"></div></div>
+    <div><h3>Besondere Felder</h3><div id="htiles" class="in" style="gap:8px"></div></div>
+  </div>
+</div></section>
+<!--SCRIPTS-->
+</body>
+</html>
