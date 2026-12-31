@@ -1,0 +1,13 @@
+{
+  // Cloudflare liefert das Spiel aus und vermittelt die Lobbys. Zugangsdaten gehören nicht in diese Datei.
+  "name": "knallbande",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Nur index.html wird ausgeliefert, siehe .assetsignore
+  "assets": { "directory": "." },
+  "durable_objects": { "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }],
+  // Weitere Seiten, die den Dienst benutzen dürfen, mit Komma getrennt
+  "vars": { "ORIGINS": "" }
+}
