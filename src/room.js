@@ -42,6 +42,7 @@ const Room = {
     if (d.s && this.ws && this.ws.bufferedAmount > 24000) return; /* Leitung ist voll: Dieses Bild auslassen, das nächste ist vollständig */
     this.put({ d });
   },
+  cancel() {}, note: '', onSeek() {},
   cut(peer, ban) { this.put({ cut: peer, ban: ban ? 1 : 0 }); },
   leave() { if (this.role === 'host') this.put({ end: 1 }); this.drop(); },
   drop() { this.want = this.up = false; clearInterval(this.timer); clearTimeout(this.redial); const w = this.ws; this.ws = null; if (w) try { w.close(); } catch (e) {} },

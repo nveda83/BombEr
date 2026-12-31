@@ -163,8 +163,8 @@ kbd{background:var(--paper);color:var(--ink);border-radius:4px;padding:1px 8px;f
   <div id="poster"><canvas id="sky" aria-hidden="true"></canvas><h1>Knallbande</h1><div id="crew" role="group" aria-label="Deine Figur"></div></div>
   <div id="menu">
     <div id="lobby" hidden>
-      <div id="l-out"><form id="f-open"><label for="mycode">Dein Lobbycode</label><div><input id="mycode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="b-open" class="hot">Öffnen</button></div></form>
-        <form id="f-join"><label for="ocode">Lobbycode beitreten</label><div><input id="ocode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button id="b-join">Beitreten</button></div></form></div>
+      <div id="l-out"><form id="f-open"><label for="mycode">Dein Lobbycode</label><div><input id="mycode" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button id="b-open" class="hot">Öffnen</button></div></form>
+        <form id="f-join"><label for="ocode">Lobbycode beitreten</label><div><input id="ocode" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button id="b-join">Beitreten</button></div></form></div>
       <div id="l-in" hidden><div class="lhead"><span class="muted">Lobby</span><b id="lcode"></b><input id="nick" maxlength="12" autocomplete="off" aria-label="Dein Name"><button id="b-lleave"></button></div><div id="lseats"></div></div>
       <p id="l-ip" class="muted">Ihr verbindet eure Geräte direkt. Mitspieler können dabei deine IP-Adresse sehen, also öffne und betritt nur Lobbys von Leuten, die du kennst.</p>
       <p id="ostat" class="muted" role="status"></p>
@@ -1847,6 +1847,7 @@ const Room = {
     if (d.s && this.ws && this.ws.bufferedAmount > 24000) return; /* Leitung ist voll: Dieses Bild auslassen, das nächste ist vollständig */
     this.put({ d });
   },
+  cancel() {}, note: '', onSeek() {},
   cut(peer, ban) { this.put({ cut: peer, ban: ban ? 1 : 0 }); },
   leave() { if (this.role === 'host') this.put({ end: 1 }); this.drop(); },
   drop() { this.want = this.up = false; clearInterval(this.timer); clearTimeout(this.redial); const w = this.ws; this.ws = null; if (w) try { w.close(); } catch (e) {} },
@@ -1860,29 +1861,37 @@ const Room = {
 const PEER = {}; /* leer: öffentlicher Server von PeerJS */
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 const Direct = Object.assign(Object.create(Room), {
-  others: new Map(), mine: {}, guests: new Map(), names: new Map(), ban: new Set(), peer: null, conn: null, tries: 0,
+  others: new Map(), mine: {}, note: '', guests: new Map(), names: new Map(), ban: new Set(), peer: null, conn: null, tries: 0,
   lib() { return this.libp = this.libp || new Promise((ok, no) => { const s = el('script', { src: 'lib/peerjs.min.js', onload: ok, onerror: () => { this.libp = null; s.remove(); no(); } }); document.head.append(s); }); },
   room() { return 'knallbande-lobby-' + this.code; },
   enter(code, asHost) {
-    this.drop(); const dev = this.device(); Object.assign(this, { code, role: asHost ? 'host' : 'guest', sid: rnd(24), self: '', mine: {}, want: true, tries: 0 }); this.others.clear(); this.guests.clear(); this.names.clear(); this.ban.clear();
+    this.drop(); const dev = this.device(); Object.assign(this, { code, role: asHost ? 'host' : 'guest', sid: rnd(24), self: '', mine: {}, want: true, tries: 0, note: '', till: Date.now() + 180000 }); this.others.clear(); this.guests.clear(); this.names.clear(); this.ban.clear();
     if (asHost) { this.id = 'h' + dev.slice(0, 8); try { const b = JSON.parse(sessionStorage.getItem('kb.ban') || '{}'); if (b.code === code) for (const x of b.ids) this.ban.add(x); } catch (e) {} } /* Sperren gelten weiter, wenn der Besitzer neu lädt */
     return new Promise(res => {
       this.wait = e => { if (!this.wait) return; clearTimeout(this.lim); this.wait = null; if (e) this.drop(); res(e); }; const mark = this.wait;
       this.limit(12000, 'net'); this.lib().then(() => { if (this.wait === mark) this.dial(); }, () => { if (this.wait === mark) this.wait('net'); });
     });
   },
-  limit(ms, e) { clearTimeout(this.lim); this.lim = setTimeout(() => { if (this.wait) this.wait(e); }, ms); },
+  limit(ms, e) { clearTimeout(this.lim); this.lim = setTimeout(() => { if (!this.wait) return; if (e === 'nat') this.noWay(); else this.wait(e); }, ms); },
+  /* Gast: Der Besitzer ist gerade nicht erreichbar, oft weil er zum Verschicken des Codes in einer anderen App ist. Drei Minuten weitersuchen */
+  seek(why) { if (Date.now() > this.till) return this.wait(why); this.note = why; clearTimeout(this.lim); this.onSeek(); this.again(1500); }, onSeek() {},
+  /* Kam gar keine Antwort, schläft die Seite des Besitzers. Kam eine, passen die Netze nicht zusammen; das wird einmal wiederholt */
+  noWay() { const c = this.conn, pc = c && c.peerConnection; if (!c || !c.answered && !(pc && pc.remoteDescription)) return this.seek('sleep'); if (this.tries++ < 1) return this.again(300); this.wait('nat'); },
+  cancel() { if (this.wait) this.wait('stop'); },
+  /* Damit der Server denselben Besitzer sofort wieder nimmt, auch wenn die alte Verbindung dort noch als offen gilt */
+  token() { let t = ''; try { t = sessionStorage.getItem('kb.tok') || ''; if (!/^[a-z0-9]{24}$/.test(t)) sessionStorage.setItem('kb.tok', t = rnd(24)); } catch (e) { t = this.tok = this.tok || rnd(24); } return t; },
   kill() { const p = this.peer; this.peer = this.conn = null; if (p) try { p.destroy(); } catch (e) {} },
   dial() {
     this.kill(); this.heard = performance.now(); clearInterval(this.timer); this.timer = setInterval(() => this.beat(), 2000); const host = this.role === 'host', opt = { config: ICE, debug: 0, ...PEER };
-    const p = this.peer = host ? new Peer(this.room(), opt) : new Peer('knallbande-gast-' + rnd(20), opt);
+    if (this.wait) this.limit(12000, 'net');
+    const p = this.peer = host ? new Peer(this.room(), { ...opt, token: this.token() }) : new Peer('knallbande-gast-' + rnd(20), opt);
     p.on('open', () => { if (p !== this.peer) return; if (!host) return this.call(p); if (this.wait) this.got({ hi: this.id, with: [] }); else if (!this.up) { this.up = true; this.onState(true); } });
     p.on('connection', c => { if (p === this.peer && host) this.guest(c); else c.close(); });
     p.on('disconnected', () => { if (p === this.peer) this.lostLine(); });
     p.on('error', e => {
       if (p !== this.peer) return;
       if (e.type === 'unavailable-id') { this.peer = null; if (this.wait && this.tries++ >= 2) return this.wait('taken'); return this.again(1000); } /* nach dem Neuladen gibt der Server den Code erst kurz darauf frei */
-      if (e.type === 'peer-unavailable') { if (this.wait) return this.wait('none'); return this.again(4000); } /* der Server hat vorher schon etwa fünf Sekunden gewartet */
+      if (e.type === 'peer-unavailable') { if (this.wait) return this.seek('none'); return this.again(4000); } /* der Server hat vorher schon etwa fünf Sekunden gewartet */
       if (e.type === 'browser-incompatible' || e.type === 'webrtc') { if (this.wait) this.wait('nat'); return; }
       this.lostLine();
     });
@@ -1893,14 +1902,16 @@ const Direct = Object.assign(Object.create(Room), {
     if (this.role === 'host' && this.peer && !this.peer.destroyed) { clearTimeout(this.redial); this.redial = setTimeout(() => this.relink(), 3000); } /* laufende Verbindungen zu den Gästen bleiben bestehen */
     else this.again(3000);
   },
-  relink() { const p = this.peer; if (!this.want) return; if (!p || p.destroyed) return this.dial(); if (p.disconnected) try { p.reconnect(); } catch (e) { this.dial(); } },
-  wake() { if (this.role === 'host') this.relink(); else this.beat(); },
+  relink(force) {
+    const p = this.peer; if (!this.want) return; if (!p || p.destroyed) return this.dial(); if (force && !p.disconnected) p.disconnect(); /* nach dem Schlafen ist die Leitung oft tot, ohne dass es jemand meldet */
+    if (p.disconnected) try { p.reconnect(); } catch (e) { this.dial(); } },
+  wake(force) { if (this.role === 'host') this.relink(force); else this.beat(); },
   /* ---- Gast ---- */
   call(p) {
     const c = this.conn = p.connect(this.room(), { reliable: true, serialization: 'json', metadata: { id: this.device(), sid: this.sid } }); if (this.wait) this.limit(15000, 'nat');
     c.on('data', m => { if (c === this.conn && m && typeof m === 'object') this.got(m); });
-    const lost = () => { if (c !== this.conn) return; this.conn = null; if (this.wait) return this.wait('nat'); this.others.clear(); this.onPeers(); this.lostLine(); };
-    c.on('close', lost); c.on('error', lost);
+    const lost = () => { if (c !== this.conn) return; this.conn = null; if (this.wait) return this.noWay(); this.others.clear(); this.onPeers(); this.lostLine(); };
+    c.on('iceStateChanged', () => { c.answered = true; }); c.on('close', lost); c.on('error', lost);
   },
   /* ---- Besitzer ---- */
   guest(c) {
@@ -1943,7 +1954,9 @@ const Direct = Object.assign(Object.create(Room), {
 });
 /* Mit eigenem Cloudflare-Dienst läuft es über Room, sonst direkt */
 const Link = VIA_CF ? Room : Direct;
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Link.want && !Link.wait) Link.wake(); });
+let hidAt = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hidAt = Date.now(); return; } const long = Date.now() - hidAt > 5000; if (Link.want && !Link.wait) Link.wake(long); });
+addEventListener('online', () => { if (Link.want && !Link.wait) Link.wake(true); });
 /* Seite geht zu oder lädt neu: Die Gäste merken es sofort und warten kurz, statt erst nach Sekunden */
 addEventListener('pagehide', () => { if (Link === Direct && Direct.want && Direct.role === 'host') Direct.kill(); });
 </script>
@@ -1974,13 +1987,16 @@ const newCode = () => { const A = 'ABCDEFGHKLMNPRTUVWXYZ'; return Array.from({ l
 /* Im Spiel übernimmt bald ein COM. In der Lobby darf man länger weg sein, zum Beispiel um den Code zu verschicken */
 const GONE = 8000, AWAY = 170000, gone = () => screen === 'game' ? GONE : AWAY;
 const OUT = { k: 'Du wurdest aus der Lobby geworfen.', b: 'Du bist für diese Lobby gesperrt.', f: 'Diese Lobby ist voll.', closed: 'Die Lobby wurde geschlossen.', tab: 'Die Lobby läuft jetzt in einem anderen Tab.',
-  none: c => 'Die Lobby ' + c + ' gibt es gerade nicht. Prüf den Code oder frag, ob sie offen ist.', taken: c => 'Den Code ' + c + ' benutzt gerade jemand anderes. Nimm bitte einen anderen.', net: 'Der Server für die Lobbys antwortet gerade nicht. Prüf dein Internet und versuch es gleich noch mal.', nat: 'Eure Netze lassen sich nicht direkt verbinden. Geht ins selbe WLAN oder wechselt zwischen WLAN und mobilen Daten, dann versucht es noch mal.' };
+  none: c => 'Die Lobby ' + c + ' gibt es gerade nicht. Prüf den Code oder frag, ob sie offen ist.', taken: c => 'Den Code ' + c + ' benutzt schon eine andere Lobby. Willst du dort mitspielen? Dann tippe ihn bei „Lobbycode beitreten“ ein.', stop: ' ',
+  sleep: c => 'Die Lobby ' + c + ' antwortet nicht. Wer sie geöffnet hat, muss das Spiel auf dem Bildschirm offen haben.', net: 'Der Server für die Lobbys antwortet gerade nicht. Prüf dein Internet und versuch es gleich noch mal.', nat: 'Eure Netze lassen sich nicht direkt verbinden. Geht ins selbe WLAN oder wechselt zwischen WLAN und mobilen Daten, dann versucht es noch mal.' };
+/* Offene Lobby merken: Lädt der Browser die Seite nach einem App-Wechsel neu, geht sie mit demselben Code wieder auf */
+const keepLobby = c => { try { c ? sessionStorage.setItem('kb.lobby', c) : sessionStorage.removeItem('kb.lobby'); } catch (e) {} };
 const outText = (e, c) => typeof OUT[e] === 'function' ? OUT[e](c) : OUT[e] || OUT.net;
 const Net = {
   state: 'ok', busy: false, room: null, off: null, live: false, code: '', host: null, seats: [], lobby: null, inp: {}, cnt: {}, out: {}, banned: new Set(), j: '', sent: 0, mi: 0, bc: 0, lastI: '', lastS: 0, lost: 0, msg: '', pub: '', ask: null,
   start() {
     this.room = Link; const look = () => { if (this.live) (this.host === 'me' ? this.hostPeers(Link.peers()) : this.guestPeers(Link.peers())); };
-    Link.onPeers = look; Link.onState = up => { this.state = up ? 'ok' : 'off'; drawLobby(); }; Link.onDead = e => { this.state = 'ok'; if (this.live) this.quit(outText(e, this.code)); };
+    Link.onPeers = look; Link.onSeek = drawLobby; Link.onState = up => { this.state = up ? 'ok' : 'off'; drawLobby(); }; Link.onDead = e => { this.state = 'ok'; if (this.live) this.quit(outText(e, this.code)); };
     setInterval(look, 1000); addEventListener('pagehide', () => { if (this.live && this.host !== 'me') this.quit(); });
   },
   say(q) { if (this.room) this.room.presence(q); },
@@ -1988,15 +2004,15 @@ const Net = {
   nick() { return (store.nick || CREW[store.char].name).slice(0, 12); },
   humans() { return this.live && this.host === 'me' ? 1 + this.seats.length : 1; },
   async open(code, asHost) {
-    if (this.live || this.busy) return; this.busy = true; this.msg = ''; this.state = 'ok'; drawLobby();
+    if (this.live || this.busy) return; this.busy = true; this.code = code; this.seek = !asHost; Link.note = ''; this.msg = ''; this.state = 'ok'; drawLobby();
     const e = await Link.enter(code, asHost); this.busy = false;
-    if (e) { this.msg = outText(e, code); return drawLobby(); } if (screen !== 'home') return Link.leave(); /* inzwischen etwas anderes angefangen */
+    if (e) { this.msg = outText(e, code).trim(); if (asHost) keepLobby(''); return drawLobby(); } if (screen !== 'home') return Link.leave(); /* inzwischen etwas anderes angefangen */ if (asHost) keepLobby(code);
     Object.assign(this, { live: true, code, msg: '', seats: [], lobby: null, inp: {}, cnt: {}, out: {}, banned: new Set(), bc: 0, lastI: '', lost: 0, pub: '', ask: null, host: asHost ? 'me' : null, since: performance.now() }); mode = asHost ? 'host' : 'guest';
     if (asHost) { this.say({ g: code, h: 1, p: null, i: null, s: null, sl: null, mi: null }); this.publish(); }
     else { this.j = Math.random().toString(36).slice(2, 8).padEnd(6, '0'); this.say({ g: code, h: null, lb: null, i: ['', 0], p: { n: this.nick(), c: store.char, j: this.j } }); }
     drawHome();
   },
-  quit(msg = '') { const inGame = screen === 'game'; this.live = false; this.host = null; this.lobby = null; this.seats = []; this.msg = msg; mode = 'local'; this.say({ g: null, h: null, p: null, i: null, s: null, sl: null, lb: null, mi: null }); Link.leave(); this.state = 'ok'; if (inGame) M = view = null; if (inGame || screen === 'setup') show('home'); else drawHome(); },
+  quit(msg = '') { const inGame = screen === 'game'; keepLobby(''); this.live = false; this.host = null; this.lobby = null; this.seats = []; this.msg = msg; mode = 'local'; this.say({ g: null, h: null, p: null, i: null, s: null, sl: null, lb: null, mi: null }); Link.leave(); this.state = 'ok'; if (inGame) M = view = null; if (inGame || screen === 'setup') show('home'); else drawHome(); },
   mine() { this.say({ p: { n: this.nick(), c: store.char, j: this.j } }); },
   /* ---- Besitzer ---- */
   slot(peer) { return M ? M.slots.findIndex(s => s.peer === peer) : -1; },
@@ -2080,8 +2096,8 @@ lobbyPush = () => Net.publish();
 let lobbyKey = '';
 function drawLobby() {
   if (screen !== 'home') return; $('lobby').hidden = !FEAT.online; const inL = Net.live, isH = Net.host === 'me', L = Net.lobby, ok = !Net.busy;
-  $('home').classList.toggle('lob', inL); $('l-out').hidden = inL; $('l-ip').hidden = inL || Link !== Direct; $('l-in').hidden = !inL; $('b-quick').hidden = inL && !isH; for (const id of ['b-open', 'b-join']) $(id).disabled = !ok;
-  const st = Net.busy ? 'Verbinde …' : Net.state === 'off' ? 'Keine Verbindung. Ich versuche es weiter …' : inL && Net.lost ? 'Verbindung zum Besitzer unterbrochen. Ich warte kurz …' : inL && !isH ? (L && L.seats.some(s => s[0] === Net.me()) ? 'Map: ' + String(L.map).slice(0, 24) + ', ' + (L.coms || []).length + ' COM. Der Besitzer startet das Spiel.' : performance.now() - Net.since > 3000 ? 'Der Besitzer ist gerade nicht auf der Seite. Ich warte …' : 'Suche die Lobby …') : inL ? (Net.seats.length ? 'Tippe auf Losspielen, um Regeln und Map einzustellen.' : 'Gib deinen Freunden den Code. Sie öffnen dieselbe Seite und tippen ihn ein. Lass diese Seite dabei offen.') : Net.msg;
+  $('home').classList.toggle('lob', inL); $('l-out').hidden = inL; $('l-ip').hidden = inL || Link !== Direct; $('l-in').hidden = !inL; $('b-quick').hidden = inL && !isH; for (const id of ['b-open', 'b-join']) $(id).disabled = !ok; if (Net.busy && Net.seek && Link === Direct) $('b-join').disabled = false; $('b-join').textContent = Net.busy && Net.seek && Link === Direct ? 'Abbrechen' : 'Beitreten';
+  const st = Net.busy ? (Link.note === 'none' ? 'Die Lobby ' + Net.code + ' ist gerade nicht zu finden. Stimmt der Code? Wer sie geöffnet hat, muss das Spiel auf dem Bildschirm offen haben. Ich suche weiter …' : Link.note === 'sleep' ? outText('sleep', Net.code) + ' Ich versuche es weiter …' : 'Verbinde …') : Net.state === 'off' ? 'Keine Verbindung. Ich versuche es weiter …' : inL && Net.lost ? 'Verbindung zum Besitzer unterbrochen. Ich warte kurz …' : inL && !isH ? (L && L.seats.some(s => s[0] === Net.me()) ? 'Map: ' + String(L.map).slice(0, 24) + ', ' + (L.coms || []).length + ' COM. Der Besitzer startet das Spiel.' : performance.now() - Net.since > 3000 ? 'Der Besitzer ist gerade nicht auf der Seite. Ich warte …' : 'Suche die Lobby …') : inL ? (Net.seats.length ? 'Tippe auf Losspielen, um Regeln und Map einzustellen.' : 'Gib deinen Freunden den Code. Sie öffnen dieselbe Seite und tippen ihn ein. Wenn du den Code in einer anderen App verschickst, komm danach hierher zurück, sonst kann niemand beitreten.') : Net.msg;
   if ($('ostat').textContent !== st) $('ostat').textContent = st; $('ostat').hidden = !st; drawCrew(); if (!inL) return;
   if (document.activeElement !== $('nick')) $('nick').value = Net.nick(); $('b-lleave').textContent = isH ? 'Schließen' : 'Verlassen';
   const seats = L ? L.seats.slice(0, 4) : [], k = JSON.stringify([seats, Net.code, Net.ask, isH]); if (k === lobbyKey) return; lobbyKey = k; $('lcode').textContent = Net.code;
@@ -2090,14 +2106,14 @@ function drawLobby() {
     if (isH && !mine) { const kb = btn('Kicken', () => Net.kick(s[0], false)), bb = btn(Net.ask === s[0] ? 'Wirklich?' : 'Bannen', () => { if (Net.ask === s[0]) return Net.kick(s[0], true); Net.ask = s[0]; drawLobby(); setTimeout(() => { if (Net.ask === s[0]) { Net.ask = null; drawLobby(); } }, 4000); }, Net.ask === s[0] ? 'hot' : ''); kb.setAttribute('aria-label', name + ' kicken'); bb.setAttribute('aria-label', name + ' bannen'); row.append(kb, bb); }
     return row; }));
 }
-for (const id of ['mycode', 'ocode']) $(id).oninput = () => { const e = $(id), v = cleanCode(e.value); if (v !== e.value) e.value = v; };
+for (const id of ['mycode', 'ocode']) $(id).onchange = () => { $(id).value = cleanCode($(id).value); }; /* erst am Ende aufräumen: Umschreiben beim Tippen verdoppelt auf manchen Handytastaturen Buchstaben */
 $('mycode').value = newCode();
 const enterLobby = (id, asHost) => e => { e.preventDefault(); const c = cleanCode($(id).value); $(id).blur(); Snd.fx('tap'); if (CODE.test(c)) Net.open(c, asHost); else { Net.msg = 'Ein Code hat drei bis acht Buchstaben oder Zahlen.'; drawLobby(); } };
-$('f-open').onsubmit = enterLobby('mycode', true); $('f-join').onsubmit = enterLobby('ocode', false);
+$('f-open').onsubmit = enterLobby('mycode', true); $('f-join').onsubmit = e => { if (Net.busy) { e.preventDefault(); return Link.cancel(); } enterLobby('ocode', false)(e); };
 $('nick').oninput = () => { store.nick = $('nick').value.trim(); save(); if (Net.live && Net.host !== 'me') Net.mine(); else drawLobby(); };
 $('b-lleave').onclick = () => { Snd.fx('tap'); Net.quit(); };
 
-show('home'); requestAnimationFrame(frame); if (FEAT.editor) Cloud.start(); if (FEAT.online) Net.start();
+show('home'); requestAnimationFrame(frame); if (FEAT.editor) Cloud.start(); if (FEAT.online) { Net.start(); let c = ''; try { c = sessionStorage.getItem('kb.lobby') || ''; } catch (e) {} if (CODE.test(c)) { $('mycode').value = c; Net.open(c, true); } }
 </script>
 
 </body>

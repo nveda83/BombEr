@@ -1,0 +1,18 @@
+/* Der Besitzer der Lobby wechselt in eine andere App, sein Browser schläft (Prozesse angehalten). Der Freund muss danach trotzdem hineinkommen.
+   Aufruf: node tests/sleep.js index.html, mit „real“ dahinter über den öffentlichen PeerJS-Server. Braucht: npm i peer */
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),{PeerServer}=require('peer');
+(async()=>{const real=process.argv[3]==='real',port=9100+Math.random()*800|0;if(!real)await new Promise(r=>PeerServer({port,host:'127.0.0.1',path:'/',alive_timeout:8000},r));
+const s=http.createServer((q,r)=>{const u=q.url.slice(1).split('?')[0];r.end(u===''?fs.readFileSync(process.argv[2],'utf8').replace('const PEER = {}',real?'const PEER = {}':`const PEER = {host:'127.0.0.1',port:${port},path:'/',secure:false}`):u==='lib/peerjs.min.js'?fs.readFileSync(u):'')});await new Promise(r=>s.listen(0,'127.0.0.1',r));
+const px=process.env.HTTPS_PROXY,b=await chromium.launch({proxy:real&&px?{server:px,bypass:'127.0.0.1'}:undefined,args:['--disable-features=WebRtcHideLocalIpsWithMdns']});const sv=await chromium.launchServer({proxy:real&&px?{server:px,bypass:'127.0.0.1'}:undefined,args:['--disable-features=WebRtcHideLocalIpsWithMdns']}),b2=await chromium.connect(sv.wsEndpoint()),{execSync}=require('child_process');const tree=p=>[p,...execSync('pgrep -P '+p+' || true').toString().trim().split('\n').filter(Boolean).flatMap(x=>tree(+x))],sig=x=>tree(sv.process().pid).forEach(p=>{try{process.kill(p,x)}catch(e){}});const pg=async(b)=>{const p=await(await b.newContext()).newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(`http://127.0.0.1:${s.address().port}/`);return p};
+let bad=0;const ok2=v=>{if(!v)bad=1;console.log(v?'OK  ':'FAIL','Zustand')};const st=p=>p.textContent('#ostat'),t=async(n,p,f,ms=15000)=>{const a=Date.now(),v=await p.waitForFunction(f,null,{timeout:ms}).then(()=>1,()=>0);if(!v)bad=1;console.log(v?'OK  ':'FAIL',n,Date.now()-a+'ms',v?'':await st(p))};
+const h=await pg(b2),g=await pg(b),C='S'+Math.random().toString(36).slice(2,7).toUpperCase();
+await h.fill('#mycode',C);await h.click('#b-open');await t('offen',h,()=>Net.live);
+await h.evaluate(()=>{Object.defineProperty(document,'hidden',{get:()=>window.__hid,configurable:true});window.__hid=true;document.dispatchEvent(new Event('visibilitychange'))});sig('SIGSTOP');
+await g.waitForTimeout(500);await g.fill('#ocode',' '+C.slice(0,3).toLowerCase()+' - '+C.slice(3)+' ');await g.click('#b-join');await g.waitForTimeout(real?75000:18000);console.log('Freund sieht, solange der Besitzer weg ist:',await st(g));
+sig('SIGCONT');await h.evaluate(()=>{window.__hid=false;document.dispatchEvent(new Event('visibilitychange'))});
+const auto=await g.evaluate(()=>Net.busy||Net.live);console.log('sucht noch:',auto);if(!auto){await g.waitForTimeout(6000);await g.click('#b-join')}
+await t('nach Rueckkehr beigetreten',h,()=>Net.seats.length===1,30000);
+await h.waitForTimeout(300);await h.reload();await t('Seite neu geladen: Lobby geht mit demselben Code wieder auf',h,()=>Net.live&&Net.host==='me');ok2(await h.textContent('#lcode')===C);await t('Freund ist noch dabei',h,()=>Net.seats.length===1&&!Net.seats[0].gone,20000);
+await h.click('#b-lleave');await h.reload();await h.waitForTimeout(500);ok2(await h.evaluate(()=>!Net.live&&!Net.busy));
+await g.waitForFunction(()=>!Net.live);await g.fill('#ocode',C);await g.click('#b-join');await t('Code nicht gefunden wird gemeldet',g,()=>$('ostat').textContent.includes('nicht zu finden'));await g.click('#b-join');await t('Abbrechen',g,()=>!Net.busy&&!Net.live&&$('b-join').textContent==='Beitreten');
+await b.close();await b2.close();process.exit(bad)})()

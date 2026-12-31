@@ -19,7 +19,7 @@ Das Spiel läuft komplett im Browser und braucht keine Anmeldung. Eigene Maps bl
 
 Aus dem Hauptordner starten, zum Beispiel `node tests/unit.js`. Die Tests im Browser (`t*.js`) brauchen Playwright. `tests/web.js` prüft das Spiel als normale Webseite: Start ohne Anmeldung und das Speichern eigener Maps.
 
-`tests/t20.js` prüft den Mehrspieler, `tests/nat.js` die Meldung bei Netzen ohne Weg zueinander. Beide brauchen zusätzlich `npm i peer`.
+`tests/t20.js` prüft den Mehrspieler, `tests/nat.js` die Meldung bei Netzen ohne Weg zueinander. `tests/sleep.js` prüft, was passiert, wenn der Besitzer der Lobby kurz in einer anderen App ist. Alle drei brauchen zusätzlich `npm i peer`.
 
 ## Online spielen
 

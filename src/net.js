@@ -24,13 +24,16 @@ const newCode = () => { const A = 'ABCDEFGHKLMNPRTUVWXYZ'; return Array.from({ l
 /* Im Spiel übernimmt bald ein COM. In der Lobby darf man länger weg sein, zum Beispiel um den Code zu verschicken */
 const GONE = 8000, AWAY = 170000, gone = () => screen === 'game' ? GONE : AWAY;
 const OUT = { k: 'Du wurdest aus der Lobby geworfen.', b: 'Du bist für diese Lobby gesperrt.', f: 'Diese Lobby ist voll.', closed: 'Die Lobby wurde geschlossen.', tab: 'Die Lobby läuft jetzt in einem anderen Tab.',
-  none: c => 'Die Lobby ' + c + ' gibt es gerade nicht. Prüf den Code oder frag, ob sie offen ist.', taken: c => 'Den Code ' + c + ' benutzt gerade jemand anderes. Nimm bitte einen anderen.', net: 'Der Server für die Lobbys antwortet gerade nicht. Prüf dein Internet und versuch es gleich noch mal.', nat: 'Eure Netze lassen sich nicht direkt verbinden. Geht ins selbe WLAN oder wechselt zwischen WLAN und mobilen Daten, dann versucht es noch mal.' };
+  none: c => 'Die Lobby ' + c + ' gibt es gerade nicht. Prüf den Code oder frag, ob sie offen ist.', taken: c => 'Den Code ' + c + ' benutzt schon eine andere Lobby. Willst du dort mitspielen? Dann tippe ihn bei „Lobbycode beitreten“ ein.', stop: ' ',
+  sleep: c => 'Die Lobby ' + c + ' antwortet nicht. Wer sie geöffnet hat, muss das Spiel auf dem Bildschirm offen haben.', net: 'Der Server für die Lobbys antwortet gerade nicht. Prüf dein Internet und versuch es gleich noch mal.', nat: 'Eure Netze lassen sich nicht direkt verbinden. Geht ins selbe WLAN oder wechselt zwischen WLAN und mobilen Daten, dann versucht es noch mal.' };
+/* Offene Lobby merken: Lädt der Browser die Seite nach einem App-Wechsel neu, geht sie mit demselben Code wieder auf */
+const keepLobby = c => { try { c ? sessionStorage.setItem('kb.lobby', c) : sessionStorage.removeItem('kb.lobby'); } catch (e) {} };
 const outText = (e, c) => typeof OUT[e] === 'function' ? OUT[e](c) : OUT[e] || OUT.net;
 const Net = {
   state: 'ok', busy: false, room: null, off: null, live: false, code: '', host: null, seats: [], lobby: null, inp: {}, cnt: {}, out: {}, banned: new Set(), j: '', sent: 0, mi: 0, bc: 0, lastI: '', lastS: 0, lost: 0, msg: '', pub: '', ask: null,
   start() {
     this.room = Link; const look = () => { if (this.live) (this.host === 'me' ? this.hostPeers(Link.peers()) : this.guestPeers(Link.peers())); };
-    Link.onPeers = look; Link.onState = up => { this.state = up ? 'ok' : 'off'; drawLobby(); }; Link.onDead = e => { this.state = 'ok'; if (this.live) this.quit(outText(e, this.code)); };
+    Link.onPeers = look; Link.onSeek = drawLobby; Link.onState = up => { this.state = up ? 'ok' : 'off'; drawLobby(); }; Link.onDead = e => { this.state = 'ok'; if (this.live) this.quit(outText(e, this.code)); };
     setInterval(look, 1000); addEventListener('pagehide', () => { if (this.live && this.host !== 'me') this.quit(); });
   },
   say(q) { if (this.room) this.room.presence(q); },
@@ -38,15 +41,15 @@ const Net = {
   nick() { return (store.nick || CREW[store.char].name).slice(0, 12); },
   humans() { return this.live && this.host === 'me' ? 1 + this.seats.length : 1; },
   async open(code, asHost) {
-    if (this.live || this.busy) return; this.busy = true; this.msg = ''; this.state = 'ok'; drawLobby();
+    if (this.live || this.busy) return; this.busy = true; this.code = code; this.seek = !asHost; Link.note = ''; this.msg = ''; this.state = 'ok'; drawLobby();
     const e = await Link.enter(code, asHost); this.busy = false;
-    if (e) { this.msg = outText(e, code); return drawLobby(); } if (screen !== 'home') return Link.leave(); /* inzwischen etwas anderes angefangen */
+    if (e) { this.msg = outText(e, code).trim(); if (asHost) keepLobby(''); return drawLobby(); } if (screen !== 'home') return Link.leave(); /* inzwischen etwas anderes angefangen */ if (asHost) keepLobby(code);
     Object.assign(this, { live: true, code, msg: '', seats: [], lobby: null, inp: {}, cnt: {}, out: {}, banned: new Set(), bc: 0, lastI: '', lost: 0, pub: '', ask: null, host: asHost ? 'me' : null, since: performance.now() }); mode = asHost ? 'host' : 'guest';
     if (asHost) { this.say({ g: code, h: 1, p: null, i: null, s: null, sl: null, mi: null }); this.publish(); }
     else { this.j = Math.random().toString(36).slice(2, 8).padEnd(6, '0'); this.say({ g: code, h: null, lb: null, i: ['', 0], p: { n: this.nick(), c: store.char, j: this.j } }); }
     drawHome();
   },
-  quit(msg = '') { const inGame = screen === 'game'; this.live = false; this.host = null; this.lobby = null; this.seats = []; this.msg = msg; mode = 'local'; this.say({ g: null, h: null, p: null, i: null, s: null, sl: null, lb: null, mi: null }); Link.leave(); this.state = 'ok'; if (inGame) M = view = null; if (inGame || screen === 'setup') show('home'); else drawHome(); },
+  quit(msg = '') { const inGame = screen === 'game'; keepLobby(''); this.live = false; this.host = null; this.lobby = null; this.seats = []; this.msg = msg; mode = 'local'; this.say({ g: null, h: null, p: null, i: null, s: null, sl: null, lb: null, mi: null }); Link.leave(); this.state = 'ok'; if (inGame) M = view = null; if (inGame || screen === 'setup') show('home'); else drawHome(); },
   mine() { this.say({ p: { n: this.nick(), c: store.char, j: this.j } }); },
   /* ---- Besitzer ---- */
   slot(peer) { return M ? M.slots.findIndex(s => s.peer === peer) : -1; },
@@ -130,8 +133,8 @@ lobbyPush = () => Net.publish();
 let lobbyKey = '';
 function drawLobby() {
   if (screen !== 'home') return; $('lobby').hidden = !FEAT.online; const inL = Net.live, isH = Net.host === 'me', L = Net.lobby, ok = !Net.busy;
-  $('home').classList.toggle('lob', inL); $('l-out').hidden = inL; $('l-ip').hidden = inL || Link !== Direct; $('l-in').hidden = !inL; $('b-quick').hidden = inL && !isH; for (const id of ['b-open', 'b-join']) $(id).disabled = !ok;
-  const st = Net.busy ? 'Verbinde …' : Net.state === 'off' ? 'Keine Verbindung. Ich versuche es weiter …' : inL && Net.lost ? 'Verbindung zum Besitzer unterbrochen. Ich warte kurz …' : inL && !isH ? (L && L.seats.some(s => s[0] === Net.me()) ? 'Map: ' + String(L.map).slice(0, 24) + ', ' + (L.coms || []).length + ' COM. Der Besitzer startet das Spiel.' : performance.now() - Net.since > 3000 ? 'Der Besitzer ist gerade nicht auf der Seite. Ich warte …' : 'Suche die Lobby …') : inL ? (Net.seats.length ? 'Tippe auf Losspielen, um Regeln und Map einzustellen.' : 'Gib deinen Freunden den Code. Sie öffnen dieselbe Seite und tippen ihn ein. Lass diese Seite dabei offen.') : Net.msg;
+  $('home').classList.toggle('lob', inL); $('l-out').hidden = inL; $('l-ip').hidden = inL || Link !== Direct; $('l-in').hidden = !inL; $('b-quick').hidden = inL && !isH; for (const id of ['b-open', 'b-join']) $(id).disabled = !ok; if (Net.busy && Net.seek && Link === Direct) $('b-join').disabled = false; $('b-join').textContent = Net.busy && Net.seek && Link === Direct ? 'Abbrechen' : 'Beitreten';
+  const st = Net.busy ? (Link.note === 'none' ? 'Die Lobby ' + Net.code + ' ist gerade nicht zu finden. Stimmt der Code? Wer sie geöffnet hat, muss das Spiel auf dem Bildschirm offen haben. Ich suche weiter …' : Link.note === 'sleep' ? outText('sleep', Net.code) + ' Ich versuche es weiter …' : 'Verbinde …') : Net.state === 'off' ? 'Keine Verbindung. Ich versuche es weiter …' : inL && Net.lost ? 'Verbindung zum Besitzer unterbrochen. Ich warte kurz …' : inL && !isH ? (L && L.seats.some(s => s[0] === Net.me()) ? 'Map: ' + String(L.map).slice(0, 24) + ', ' + (L.coms || []).length + ' COM. Der Besitzer startet das Spiel.' : performance.now() - Net.since > 3000 ? 'Der Besitzer ist gerade nicht auf der Seite. Ich warte …' : 'Suche die Lobby …') : inL ? (Net.seats.length ? 'Tippe auf Losspielen, um Regeln und Map einzustellen.' : 'Gib deinen Freunden den Code. Sie öffnen dieselbe Seite und tippen ihn ein. Wenn du den Code in einer anderen App verschickst, komm danach hierher zurück, sonst kann niemand beitreten.') : Net.msg;
   if ($('ostat').textContent !== st) $('ostat').textContent = st; $('ostat').hidden = !st; drawCrew(); if (!inL) return;
   if (document.activeElement !== $('nick')) $('nick').value = Net.nick(); $('b-lleave').textContent = isH ? 'Schließen' : 'Verlassen';
   const seats = L ? L.seats.slice(0, 4) : [], k = JSON.stringify([seats, Net.code, Net.ask, isH]); if (k === lobbyKey) return; lobbyKey = k; $('lcode').textContent = Net.code;
@@ -140,11 +143,11 @@ function drawLobby() {
     if (isH && !mine) { const kb = btn('Kicken', () => Net.kick(s[0], false)), bb = btn(Net.ask === s[0] ? 'Wirklich?' : 'Bannen', () => { if (Net.ask === s[0]) return Net.kick(s[0], true); Net.ask = s[0]; drawLobby(); setTimeout(() => { if (Net.ask === s[0]) { Net.ask = null; drawLobby(); } }, 4000); }, Net.ask === s[0] ? 'hot' : ''); kb.setAttribute('aria-label', name + ' kicken'); bb.setAttribute('aria-label', name + ' bannen'); row.append(kb, bb); }
     return row; }));
 }
-for (const id of ['mycode', 'ocode']) $(id).oninput = () => { const e = $(id), v = cleanCode(e.value); if (v !== e.value) e.value = v; };
+for (const id of ['mycode', 'ocode']) $(id).onchange = () => { $(id).value = cleanCode($(id).value); }; /* erst am Ende aufräumen: Umschreiben beim Tippen verdoppelt auf manchen Handytastaturen Buchstaben */
 $('mycode').value = newCode();
 const enterLobby = (id, asHost) => e => { e.preventDefault(); const c = cleanCode($(id).value); $(id).blur(); Snd.fx('tap'); if (CODE.test(c)) Net.open(c, asHost); else { Net.msg = 'Ein Code hat drei bis acht Buchstaben oder Zahlen.'; drawLobby(); } };
-$('f-open').onsubmit = enterLobby('mycode', true); $('f-join').onsubmit = enterLobby('ocode', false);
+$('f-open').onsubmit = enterLobby('mycode', true); $('f-join').onsubmit = e => { if (Net.busy) { e.preventDefault(); return Link.cancel(); } enterLobby('ocode', false)(e); };
 $('nick').oninput = () => { store.nick = $('nick').value.trim(); save(); if (Net.live && Net.host !== 'me') Net.mine(); else drawLobby(); };
 $('b-lleave').onclick = () => { Snd.fx('tap'); Net.quit(); };
 
-show('home'); requestAnimationFrame(frame); if (FEAT.editor) Cloud.start(); if (FEAT.online) Net.start();
+show('home'); requestAnimationFrame(frame); if (FEAT.editor) Cloud.start(); if (FEAT.online) { Net.start(); let c = ''; try { c = sessionStorage.getItem('kb.lobby') || ''; } catch (e) {} if (CODE.test(c)) { $('mycode').value = c; Net.open(c, true); } }
