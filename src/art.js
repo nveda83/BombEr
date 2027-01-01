@@ -1,11 +1,12 @@
 /* ===== Grafik im alten Pixel-Stil: 16 x 16 Bildpunkte pro Feld, alles selbst gezeichnet ===== */
+/* Figuren heißen nach ihrer Farbe. Die ersten fünf stehen beim Öffnen auf dem Startbildschirm. Anzahl: FIGS in engine.js */
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const CREW = [
-  { id: 'axi', name: 'Axi', kind: 'pink', main: '#f078a8', dark: '#b84078', light: '#f8c0d8', fx: '#f85898' },
-  { id: 'quitte', name: 'Quitte', kind: 'gelb', main: '#f8d030', dark: '#c88810', light: '#f8f0a0', fx: '#f8a800' },
-  { id: 'flocke', name: 'Flocke', kind: 'weiß', main: '#f8f8f8', dark: '#a8a8c0', light: '#f8f8f8', fx: '#78b8f8' },
-  { id: 'russ', name: 'Ruß', kind: 'schwarz', main: '#34343c', dark: '#1c1c22', light: '#64646e', fx: '#a858e0' },
-  { id: 'quak', name: 'Quak', kind: 'grün', main: '#58b840', dark: '#287828', light: '#b0e070', fx: '#40d848' },
-];
+  ['Pink', '#f078a8', '#b84078', '#f8c0d8', '#f85898'], ['Gelb', '#f8d030', '#c88810', '#f8f0a0', '#f8a800'], ['Weiß', '#f8f8f8', '#a8a8c0', '#f8f8f8', '#78b8f8'], ['Schwarz', '#34343c', '#1c1c22', '#64646e', '#a858e0'], ['Grün', '#58b840', '#287828', '#b0e070', '#40d848'],
+  ['Rot', '#e02c28'], ['Blau', '#2868e8'], ['Orange', '#f88420'], ['Lila', '#8038c0'], ['Hellblau', '#70ccf8'], ['Braun', '#885028'], ['Grau', '#9898a0'], ['Türkis', '#10b0a0'], ['Dunkelgrün', '#186038'], ['Beige', '#e8cca0'],
+  ['Dunkelblau', '#20307c'], ['Neongrün', '#b0f828'], ['Weinrot', '#8c1838'], ['Flieder', '#c4a8f4'], ['Magenta', '#d818b0'],
+].map(([name, main, dark, light, fx]) => ({ name, main, dark: dark || mixHex(main, '#100818', 0.36), light: light || mixHex(main, '#ffffff', 0.5), fx: fx || mixHex(main, '#ffffff', 0.12),
+  face: [1, 3, 5].reduce((n, i, k) => n + parseInt(main.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0) < 99 ? '#f8f8f8' : '#181020' })); /* auf dunklen Farben ist das Gesicht hell */
 const THEMES = {
   /* Eine Palette für alle Karten: grüner Boden und dunkelgrüner Rand, dazu die Wände der Burg */
   std: { a: '#94d088', b: '#86c47c', d: '#64a660', rim: '#3a7c48', rimd: '#1a4028', bg: '#285838', top: '#a8a8a0', front: '#686860', hi: '#d8d8d0', st: '#b87838', sf: '#784818', sh: '#e0a868' },
@@ -44,7 +45,7 @@ function blit(c, im, x, y, s, ox = im.width / 2, oy = im.height / 2, flip = fals
 /* Figuren nach eigener Zeichnung: großer kantig-runder Kopf, Striche als Augen, breites Lächeln, dicke Hände an dünnen Armen, klobige Füße. Nur die Farbe unterscheidet sie */
 function critterSprite(k, view, step, mood) {
   return spr('c' + k + view + step + mood, 24, 24, P => {
-    const C = CREW[k], m = C.main, d = C.dark, side = view === 's', back = view === 'u', e = k === 3 ? '#f8f8f8' : INK, up = n => step === n ? 1 : 0;
+    const C = CREW[k], m = C.main, d = C.dark, side = view === 's', back = view === 'u', e = C.face, up = n => step === n ? 1 : 0;
     const hand = (x, y) => { P(m, x + 1, y, 2, 4); P(m, x, y + 1, 4, 2); P(d, x + 1, y + 3, 2, 1); P(d, x + 3, y + 2, 1, 1); };
     const foot = (x, y, left) => { P(m, x, y, 5, 2); P(d, x, y + 1, 5, 1); P(m, left ? x + 3 : x, y - 2, 2, 2); };
     if (side) { const a = step === 1 ? 3 : step === 2 ? -3 : 0; P(m, 15 + (a > 0 ? 1 : 0), 14, 2, 1); hand(15 + a / 3, 14 - (a ? 1 : 0)); P(d, 13, 18, 2, 2); P(d, 13, 20 - up(2), 5, 2); foot(8, 20 - up(1), false); }

@@ -59,7 +59,7 @@ const Net = {
   changed() { this.publish(); drawLobby(); if (screen === 'setup') drawSetup(); },
   hostPeers(peers) {
     const here = peers.filter(p => !p.sameTab && p.presence.g === this.code), now = performance.now(); let dirty = false;
-    const free = c => Number.isInteger(c) && c >= 0 && c < 5 && c !== store.char && !this.seats.some(s => s.c === c);
+    const free = c => Number.isInteger(c) && c >= 0 && c < FIGS && c !== store.char && !this.seats.some(s => s.c === c);
     for (const s of [...this.seats]) {
       const p = here.find(p => p.peer === s.peer && p.presence.p && p.presence.p.j === s.j);
       if (p) { if (s.gone) { s.gone = 0; dirty = true; const i = this.slot(s.peer); if (i >= 0) { M.slots[i].kind = 'human'; M.G.players[i].bot = 0; } } }
@@ -73,7 +73,7 @@ const Net = {
         if (this.banned.has(p.peer) || (p.by && this.banned.has(p.by))) { this.out[w.j] = 'b'; dirty = true; continue; }
         const old = this.seats.find(s => s.gone && s.by === p.by) || (this.seats.length >= 3 && screen !== 'game' && this.seats.find(s => s.gone)); if (old) this.drop(old); /* neu geladen oder Platz eines Abwesenden */
         if (this.seats.length >= 3) { this.out[w.j] = 'f'; dirty = true; continue; }
-        s = { peer: p.peer, by: p.by || null, j: w.j, c: free(w.c) ? w.c : [0, 1, 2, 3, 4].find(free), w: w.c, n, gone: 0 }; this.seats.push(s); if (this.humans() + store.coms.length > 4 && store.coms.length) store.coms.pop(); dirty = true; if (screen !== 'game') Snd.fx('item');
+        s = { peer: p.peer, by: p.by || null, j: w.j, c: free(w.c) ? w.c : CREW.findIndex((_, k) => free(k)), w: w.c, n, gone: 0 }; this.seats.push(s); if (this.humans() + store.coms.length > 4 && store.coms.length) store.coms.pop(); dirty = true; if (screen !== 'game') Snd.fx('item');
       } else if (s.w !== w.c) { s.w = w.c; if (free(w.c)) { s.c = w.c; dirty = true; } }
       if (s.n !== n) { s.n = n; dirty = true; }
       const i = p.presence.i; if (Array.isArray(i)) { this.inp[p.peer] = i; if (this.cnt[p.peer] === undefined) this.cnt[p.peer] = +i[1] || 0; }
@@ -139,7 +139,7 @@ function drawLobby() {
   if (document.activeElement !== $('nick')) $('nick').value = Net.nick(); $('b-lleave').textContent = isH ? 'Schließen' : 'Verlassen';
   const seats = L ? L.seats.slice(0, 4) : [], k = JSON.stringify([seats, Net.code, Net.ask, isH]); if (k === lobbyKey) return; lobbyKey = k; $('lcode').textContent = Net.code;
   $('lseats').replaceChildren(...seats.map(s => {
-    const mine = isH ? s[0] === '' : s[0] === Net.me(), name = String(s[2]).slice(0, 12), row = el('div', { className: 'pl' + (s[3] ? ' gone' : '') }, portrait((s[1] | 0) % 5, 40), el('b', { textContent: name }), el('span', { className: 'muted', textContent: s[3] ? 'Verbindung weg' : (mine ? 'Du' : '') + (s[0] === '' ? (mine ? ', Besitzer' : 'Besitzer') : '') }));
+    const mine = isH ? s[0] === '' : s[0] === Net.me(), name = String(s[2]).slice(0, 12), row = el('div', { className: 'pl' + (s[3] ? ' gone' : '') }, portrait(figOf(s[1]), 40), el('b', { textContent: name }), el('span', { className: 'muted', textContent: s[3] ? 'Verbindung weg' : (mine ? 'Du' : '') + (s[0] === '' ? (mine ? ', Besitzer' : 'Besitzer') : '') }));
     if (isH && !mine) { const kb = btn('Kicken', () => Net.kick(s[0], false)), bb = btn(Net.ask === s[0] ? 'Wirklich?' : 'Bannen', () => { if (Net.ask === s[0]) return Net.kick(s[0], true); Net.ask = s[0]; drawLobby(); setTimeout(() => { if (Net.ask === s[0]) { Net.ask = null; drawLobby(); } }, 4000); }, Net.ask === s[0] ? 'hot' : ''); kb.setAttribute('aria-label', name + ' kicken'); bb.setAttribute('aria-label', name + ' bannen'); row.append(kb, bb); }
     return row; }));
 }

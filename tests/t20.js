@@ -20,8 +20,9 @@ const CODE='T'+Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X')
  ok('name as text',(await h.textContent('#lseats')).includes('<b>Mia'));ok('guest has no kick',await g.locator('#lseats button').count()===0&&!await g.isVisible('#b-quick'));
  ok('other figure',await g.evaluate(()=>myChar())!==0);ok('host figure locked',await g.locator('#crew button').nth(0).isDisabled());
  await g.click('#crew button:nth-child(5)');ok('figure change',await wait(h,()=>Net.seats[0].c===4)&&await h.locator('#crew button').nth(4).isDisabled());
+ ok('20 colours',await g.evaluate(()=>CREW.length===FIGS&&FIGS===20&&new Set(CREW.map(c=>c.name)).size===20));await g.click('#c-next');await g.click('#c-next');await g.click('#c-next');await g.waitForTimeout(700);await g.click('#crew button:nth-child(7)');ok('new colour in lobby',await wait(h,()=>Net.seats[0].c===6)&&await wait(g,()=>myChar()===6));
  await join(k,CODE);await wait(k,()=>Net.lobby&&Net.lobby.seats.some(s=>s[0]===Net.me()));ok('three',await wait(h,()=>document.querySelectorAll('#lseats .pl').length===3));await h.screenshot({path:'shots/l1.png'});await g.screenshot({path:'shots/l2.png'});
- await h.getByRole('button',{name:'Ruß kicken'}).count();
+ await h.getByRole('button',{name:'Schwarz kicken'}).count();
  // kicken und wiederkommen
  const kp=await k.evaluate(()=>Net.me());const btns=async(peer,i)=>{const n=await h.evaluate(p=>Net.lobby.seats.findIndex(s=>s[0]===p),peer);return h.locator('#lseats .pl').nth(n).locator('button').nth(i)};
  await(await btns(kp,0)).click();ok('kicked',await wait(k,()=>!Net.live)&&(await st(k)).includes('geworfen'));ok('host list 2',await rows(h)===2);

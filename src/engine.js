@@ -101,6 +101,8 @@ const WI = { B: 'B', F: 'F', S: 'S', K: 'K', P: 'P', Q: 'G', b: 'b', f: 'f', Z: 
 function fixGear(g) { if (!g || typeof g !== 'object') return null; const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+v) || lo)); return { bombs: n(g.bombs, 1, 15), range: n(g.range, 1, 15), spd: n(g.spd, 0, 19), kick: g.kick === true, kind: g.kind === 'P' || g.kind === 'G' ? g.kind : '' }; }
 const ITEMS = { B: 'Mehr Bomben', F: 'Mehr Reichweite', S: 'Schneller', K: 'Bomben kicken', P: 'Stachelbomben', G: 'Gummibomben', b: 'Eine Bombe weniger', f: 'Weniger Reichweite', s: 'Langsamer' };
 const ITEM_BAG = 'BBBBBBBBFFFFFFFFSSSSSKKKPPPGGGbbffss';
+/* So viele Figuren gibt es (CREW in art.js). Nummern aus dem Netz landen immer in diesem Bereich */
+const FIGS = 20, figOf = n => ((n | 0) % FIGS + FIGS) % FIGS;
 /* Fähigkeiten als Buchstaben, damit sie auch übers Netz passen */
 const BAD = 'bfs'; /* schlechte Extras */
 const ABIL = { K: 'kick', G: 'rubber', P: 'pierce' };
@@ -675,6 +677,6 @@ function unpack(s) {
   for (let k = 0; k + 5 <= s.f.length; k += 5) G.flames[parseInt(s.f.slice(k, k + 2), 36)] = { s: s.f[k + 2], t: parseInt(s.f[k + 3], 36) / 60, o: +s.f[k + 4] };
   for (let k = 0; k + 3 <= s.it.length; k += 3) G.items[parseInt(s.it.slice(k, k + 2), 36)] = s.it[k + 2];
   for (let k = 0; k + 10 <= s.b.length; k += 10) { const n = (a, l) => parseInt(s.b.slice(k + a, k + a + l), 36) || 0; G.bombs.push({ x: n(0, 2) / 40 - 2, y: n(2, 2) / 40 - 2, fuse: n(4, 2) / 100, o: n(6, 1), z: n(7, 1) / 20, pierce: n(8, 1) === 1, rub: n(8, 1) === 2, air: n(9, 1) ? {} : null }); }
-  G.players = s.p.map((a, i) => { const p = { i, c: a[0] % 5, x: a[1], y: a[2], dir: DIR[a[3]] ? a[3] : 'd', mv: !!a[4], alive: !!a[5], dead: a[6], shield: !!a[7], curse: a[8] ? 1 : 0, ct: a[8], inv: a[9], spd: a[10], bombs: a[11], range: a[12], z: +a[14] || 0, box: !!a[15], stun: a[16] ? 1 : 0 }; for (const k in ABIL) p[ABIL[k]] = String(a[13]).includes(k); return p; });
-  return { G, phase: s.ph, pt: s.pt, wins: s.w, target: s.tg, winner: s.wn, round: s.rn, slots: s.p.map((a, i) => ({ c: a[0] % 5, name: String((s.n || [])[i] || '').slice(0, 14) })) };
+  G.players = s.p.map((a, i) => { const p = { i, c: figOf(a[0]), x: a[1], y: a[2], dir: DIR[a[3]] ? a[3] : 'd', mv: !!a[4], alive: !!a[5], dead: a[6], shield: !!a[7], curse: a[8] ? 1 : 0, ct: a[8], inv: a[9], spd: a[10], bombs: a[11], range: a[12], z: +a[14] || 0, box: !!a[15], stun: a[16] ? 1 : 0 }; for (const k in ABIL) p[ABIL[k]] = String(a[13]).includes(k); return p; });
+  return { G, phase: s.ph, pt: s.pt, wins: s.w, target: s.tg, winner: s.wn, round: s.rn, slots: s.p.map((a, i) => ({ c: figOf(a[0]), name: String((s.n || [])[i] || '').slice(0, 14) })) };
 }

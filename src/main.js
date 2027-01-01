@@ -7,12 +7,12 @@ const FEAT = { local: false, online: /\.github\.io$|\.workers\.dev$|^localhost$|
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const press = (e, v) => e.setAttribute('aria-pressed', !!v);
-const store = { char: 0, snd: true, mus: true, left: false, nick: '', maps: [], map: 'zufall', target: 2, time: 120, coms: [2, 2, 2], comc: [1, 2, 3, 4], size: 'n', rev: 0, end: true, shuffle: false, extras: 2, curses: true, gear: { bombs: 1, range: 1, spd: 0, kick: false, kind: '' }, teams: false, who: ['me', 'b2', 'b2', 'b2', 'off'], ctl: ['auto', 'auto', 'auto', 'auto', 'auto'] };
+const store = { char: 0, snd: true, mus: true, left: false, nick: '', maps: [], map: 'zufall', target: 2, time: 120, coms: [2, 2, 2], comc: CREW.map((_, i) => i).slice(1), size: 'n', rev: 0, end: true, shuffle: false, extras: 2, curses: true, gear: { bombs: 1, range: 1, spd: 0, kick: false, kind: '' }, teams: false, who: ['me', 'b2', 'b2', 'b2', 'off'], ctl: ['auto', 'auto', 'auto', 'auto', 'auto'] };
 /* Gemerkt werden nur Ton, Knopfseite, Name und eigene Karten. Alles, was man vor dem Spiel einstellt, beginnt immer mit den Anfangswerten */
 const START = JSON.stringify(store), KEEP = ['snd', 'mus', 'left', 'nick', 'maps'];
 try { const old = JSON.parse(localStorage.getItem('kb.v1') || '{}'); for (const k of KEEP) if (typeof old[k] === typeof store[k] && old[k] !== null) store[k] = old[k]; } catch (e) {}
 store.maps = store.maps.filter(m => m && Array.isArray(m.rows)).map(m => { const o = no5(m), g = fixGear(o.gear); if (g) o.gear = g; else delete o.gear; if (o.dry !== true) delete o.dry; return o; });
-function freshSetup() { const d = JSON.parse(START); for (const k in d) if (!KEEP.includes(k) && k !== 'char') store[k] = d[k]; store.comc = [0, 1, 2, 3, 4].filter(c => c !== store.char); store.coms.length = Math.min(3, Math.max(0, 4 - Net.humans())); }
+function freshSetup() { const d = JSON.parse(START); for (const k in d) if (!KEEP.includes(k) && k !== 'char') store[k] = d[k]; store.comc = CREW.map((_, i) => i).filter(c => c !== store.char); store.coms.length = Math.min(3, Math.max(0, 4 - Net.humans())); }
 if (!Array.isArray(store.coms) || !store.coms.length) store.coms = [2, 2, 2];
 if (!SIZES[store.size]) store.size = 'n';
 let lobbyPush = () => {}; /* net.js: neue Einstellungen in die Lobby melden */
@@ -48,7 +48,31 @@ function mapPicker(box, cur, cb, random = true) {
 function seg(box, list, cur, cb) { box.replaceChildren(...list.map(([v, t]) => { const b = el('button', { textContent: t, onclick: () => cb(v) }); press(b, v === cur); return b; })); }
 
 /* ---- Startbild ---- */
-const crewBtns = CREW.map((c, i) => { const cv = el('canvas', { width: 120, height: 132, className: 'px' }), b = el('button', { onclick: () => { pickMe(i); save(); Snd.fx('tap'); if (Net.live && Net.host !== 'me') Net.mine(); drawHome(); } }, cv, el('b', { textContent: c.name })); b.setAttribute('aria-label', c.name + ', ' + c.kind); $('crew').append(b); return b; });
+const crewBtns = CREW.map((c, i) => { const cv = el('canvas', { width: 120, height: 132, className: 'px' }), b = el('button', { onclick: () => { if (spun) return; pickMe(i); save(); Snd.fx('tap'); if (Net.live && Net.host !== 'me') Net.mine(); drawHome(); } }, cv, el('b', { textContent: c.name })); b.setAttribute('aria-label', c.name); $('crew').append(b); return b; });
+/* Die Figuren stehen auf einer Drehscheibe ohne Ende. rot = Figur in der Mitte, rotTo = Ziel; am Anfang stehen die ersten fünf vorn */
+let rot = 2, rotTo = 2, spin = null, spun = false, rotT = 0;
+const ringOff = i => { const n = CREW.length, d = ((i - rot) % n + n) % n; return d > n / 2 ? d - n : d; }, ringStep = () => $('crew').clientWidth * 0.2 || 1;
+const turn = n => { rotTo = Math.round(rotTo) + n; Snd.fx('tap'); };
+$('c-prev').onclick = () => turn(-1); $('c-next').onclick = () => turn(1);
+$('c-me').onclick = () => { rotTo = rot + ringOff(myChar()); Snd.fx('tap'); };
+$('crew').addEventListener('pointerdown', e => { if (spin || e.button > 0) return; spun = false; spin = { id: e.pointerId, x: e.clientX, r: rot, lx: e.clientX, lt: e.timeStamp, v: 0 }; });
+addEventListener('pointermove', e => {
+  if (!spin || e.pointerId !== spin.id) return; const dx = e.clientX - spin.x; if (!spun && Math.abs(dx) < 8) return; spun = true;
+  const dt = e.timeStamp - spin.lt; if (dt > 0) { spin.v = spin.v * 0.5 + (e.clientX - spin.lx) / dt * 0.5; spin.lx = e.clientX; spin.lt = e.timeStamp; } rot = rotTo = spin.r - dx / ringStep();
+});
+/* Loslassen mit Schwung dreht weiter und rastet auf einer Figur ein. spun bleibt kurz an, damit der Wisch nichts auswählt */
+const spinEnd = e => { if (!spin || e.pointerId !== spin.id) return; if (spun) { const v = e.timeStamp - spin.lt > 90 ? 0 : spin.v; rotTo = Math.round(rot - Math.max(-6, Math.min(6, v * 260 / ringStep()))); setTimeout(() => { spun = false; }, 60); } spin = null; };
+addEventListener('pointerup', spinEnd); addEventListener('pointercancel', spinEnd);
+let wheelSum = 0; $('crew').addEventListener('wheel', e => { e.preventDefault(); wheelSum += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(wheelSum) >= 60) { rotTo = Math.round(rotTo) + Math.sign(wheelSum); wheelSum = 0; } }, { passive: false });
+function paintRing(t) {
+  const dt = Math.min(0.1, Math.max(0, t - rotT)), w = $('crew').clientWidth; rotT = t; if (!spin || !spun) rot = calmMotion || Math.abs(rotTo - rot) < 0.004 ? rotTo : rot + (rotTo - rot) * (1 - Math.exp(-dt * 11));
+  const me = myChar(); $('c-me').hidden = Math.abs(ringOff(me)) < 2.4;
+  crewBtns.forEach((b, i) => {
+    const d = ringOff(i), a = Math.abs(d), on = a < 2.95; if (b.hid !== !on) { b.hid = !on; b.style.visibility = on ? '' : 'hidden'; } if (!on) return;
+    const tf = `translate(${(Math.sin(d * 0.3) / Math.sin(0.6) * 0.4 * w).toFixed(1)}px,${((Math.cos(d * 0.3) - 1) * w * 0.05).toFixed(1)}px) scale(${(0.6 + 0.4 * Math.cos(d * 0.3)).toFixed(3)})`; if (b.tf !== tf) { b.tf = tf; b.style.transform = tf; b.style.opacity = a > 2.1 ? Math.max(0, (2.95 - a) / 0.85).toFixed(2) : ''; b.style.zIndex = 5 - Math.round(a); }
+    const q = b.firstChild.getContext('2d'), sel = me === i; q.clearRect(0, 0, 120, 132); critter(q, i, 60, 128 - (sel && !calmMotion && (t * 4 | 0) % 2 ? 6 : 0), 80, { t, walk: sel && !calmMotion ? t * 14 : undefined });
+  });
+}
 function icons() {
   const sp = '<path d="M4 9h4l5-4v14l-5-4H4z"/>', no = '<path d="M17 9l5 6M22 9l-5 6"/>';
   $('b-snd').innerHTML = `<svg viewBox="0 0 24 24">${sp}${store.snd ? '<path d="M17 9a4 4 0 010 6M19.500 6.500a8 8 0 010 11"/>' : no}</svg>`;
@@ -61,8 +85,8 @@ $('b-full').onclick = () => { try { const p = document.fullscreenElement ? docum
 if (!document.documentElement.requestFullscreen) $('b-full').hidden = true;
 /* In einer Lobby gilt die Figur, die der Besitzer bestätigt hat; die der anderen sind gesperrt */
 const lobbySeats = () => Net.live && Net.lobby ? Net.lobby.seats : [], isMine = s => Net.host === 'me' ? s[0] === '' : s[0] === Net.me();
-const myChar = () => { const s = lobbySeats().find(isMine); return s && Net.host !== 'me' ? (s[1] | 0) % 5 : store.char; };
-function drawCrew() { const c = myChar(), no = lobbySeats().filter(s => !isMine(s)).map(s => s[1]); crewBtns.forEach((q, j) => { press(q, c === j); q.disabled = no.includes(j); }); }
+const myChar = () => { const s = lobbySeats().find(isMine); return s && Net.host !== 'me' ? figOf(s[1]) : store.char; };
+function drawCrew() { const c = myChar(), no = lobbySeats().filter(s => !isMine(s)).map(s => s[1]); crewBtns.forEach((q, j) => { press(q, c === j); q.disabled = no.includes(j); }); $('c-me').textContent = 'Du bist ' + CREW[c].name; }
 function drawHome() { icons(); drawCrew(); drawLobby(); }
 const rockets = Array.from({ length: 7 }, (_, i) => ({ x: [0.1, 0.27, 0.45, 0.62, 0.78, 0.92, 0.35][i], y: [0.36, 0.2, 0.42, 0.24, 0.4, 0.2, 0.5][i], c: ['#fff4dc', '#ff5a8f', '#fff4dc', '#ffe27a', '#7de0d0', '#fff4dc', '#ffe27a'][i], o: i * 0.9, r: [0.17, 0.2, 0.13, 0.19, 0.16, 0.15, 0.1][i] }));
 function paintHome(t) {
@@ -81,7 +105,7 @@ function paintHome(t) {
   /* Zelte und Wimpel */
   for (const [x, q] of [[0.08, 0.9], [0.87, 1.1], [0.7, 0.6], [0.24, 0.55]]) { const X = x * w, Y = h * 0.76, z = Math.min(w, h) * 0.2 * q; poly(c, [[X - z * 0.8, Y], [X, Y - z * 0.95], [X + z * 0.8, Y]], '#8a2440'); poly(c, [[X - z * 0.3, Y], [X, Y - z * 0.95], [X + z * 0.3, Y]], '#fff4dc'); c.fillStyle = '#6d1a38'; c.fillRect(X - z * 0.7, Y - 1, z * 1.4, z * 0.8); poly(c, [[X, Y - z * 1.15], [X + z * 0.2, Y - z * 1.07], [X, Y - z]], '#ffd15a'); }
   hill(h * 0.8, h * 0.03, '#5d1c40', 2); hill(h * 0.9, h * 0.015, '#2a1030', 0);
-  crewBtns.forEach((b, i) => { const q = b.firstChild.getContext('2d'); q.clearRect(0, 0, 120, 132); const sel = myChar() === i; critter(q, i, 60, 128 - (sel && !calmMotion && (t * 4 | 0) % 2 ? 6 : 0), 80, { t, walk: sel && !calmMotion ? t * 14 : undefined }); });
+  paintRing(t);
 }
 $('b-quick').onclick = () => { freshSetup(); show('setup'); };
 $('b-setup').hidden = !FEAT.local;
@@ -119,7 +143,8 @@ function go(i) { step = i; drawSetup(); $('setup').scrollTop = 0; }
 $('b-next').onclick = () => { Snd.fx('tap'); go(step + 1); };
 $('b-sback').onclick = () => { if (step) go(step - 1); else show('home'); };
 function drawPlayers() {
-  $('o-char').replaceChildren(...CREW.map((c, i) => { const b = el('button', { onclick: () => { pickMe(i); save(); drawSetup(); } }, portrait(i, 72), el('span', { textContent: c.name })); press(b, store.char === i); b.disabled = guests().includes(i); return b; }));
+  $('o-mine').textContent = CREW[store.char].name;
+  $('o-char').replaceChildren(...CREW.map((c, i) => { const b = el('button', { onclick: () => { pickMe(i); save(); drawSetup(); } }, portrait(i, 72)); b.title = c.name; b.setAttribute('aria-label', c.name); press(b, store.char === i); b.disabled = guests().includes(i); return b; }));
   const hum = Net.humans(), alone = hum === 1; $('mates').hidden = alone; $('matel').replaceChildren(...(alone ? [] : Net.seats.map(s => el('span', { className: 'mate' }, portrait(s.c, 40), s.n))));
   seg($('o-count'), [0, 1, 2, 3].filter(n => n <= 4 - hum).map(n => [n, n ? String(n) : 'Keine']), store.coms.length, n => { while (store.coms.length < n) store.coms.push(store.coms[store.coms.length - 1] || 2); store.coms.length = n; save(); drawSetup(); });
   $('o-count').firstChild.disabled = alone; $('comhint').textContent = alone ? 'Allein brauchst du mindestens einen COM.' : store.coms.length ? '' : 'Ohne COM: Nur die Spieler aus der Lobby spielen mit.'; $('comhint').hidden = !$('comhint').textContent;
@@ -187,7 +212,7 @@ $('m-prev').onclick = () => toMap(mapIdx - 1); $('m-next').onclick = () => toMap
 new ResizeObserver(() => { if (screen === 'setup' && step === 2) toMap(mapIdx, false); }).observe($('reel'));
 function drawPlayersLocal() {
   const rc = resolveCtl(), label = Object.fromEntries(CTL);
-  $('slots').replaceChildren(...CREW.map((c, i) => {
+  $('slots').replaceChildren(...CREW.slice(0, 5).map((c, i) => {
     const w = store.who[i], sel = el('select', { id: 'who' + i }); for (const [v, t] of [['me', 'Spieler'], ['b1', 'Computer leicht'], ['b2', 'Computer mittel'], ['b3', 'Computer stark'], ['off', 'Nicht dabei']]) sel.append(el('option', { value: v, textContent: t, selected: v === w }));
     sel.setAttribute('aria-label', c.name); sel.onchange = () => { store.who[i] = sel.value; store.ctl[i] = 'auto'; save(); drawSetup(); };
     const wrap = el('div', { className: 'sel' }, sel);
@@ -202,7 +227,7 @@ function drawPlayersLocal() {
 $('b-start').onclick = () => {
   if (!FEAT.local) return startSolo();
   const rc = resolveCtl(), n = Object.keys(rc).length;
-  const slots = CREW.map((c, i) => store.who[i] === 'off' ? null : store.who[i] === 'me' ? { c: i, kind: 'human', ctl: rc[i], name: n === 1 ? 'Du' : c.name } : { c: i, kind: 'bot', lvl: +store.who[i][1], name: c.name }).filter(Boolean);
+  const slots = CREW.slice(0, 5).map((c, i) => store.who[i] === 'off' ? null : store.who[i] === 'me' ? { c: i, kind: 'human', ctl: rc[i], name: n === 1 ? 'Du' : c.name } : { c: i, kind: 'bot', lvl: +store.who[i][1], name: c.name }).filter(Boolean);
   startLocal(slots, store.map, store.target, store.time, 'setup');
 };
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Knallbande</title>
-<meta name="claude:search" content="Knallbande ist ein Bomben-Arena-Spiel im alten Pixel-Stil für Handy und PC. Fünf Figuren (Pink, Gelb, Weiß, Schwarz, Grün) legen Bomben in einem Raster, sprengen Wände und sammeln Fähigkeiten. Man spielt gegen ein bis vier Computergegner in drei Stärken, auf zwölf Karten in drei Größen mit Förderbändern, Klappen, Tunneln und Katapulten. Retro-Arcade, Party-Spiel, bomb arena game, maze blaster.">
+<meta name="claude:search" content="Knallbande ist ein Bomben-Arena-Spiel im alten Pixel-Stil für Handy und PC. Zwanzig Figuren in verschiedenen Farben legen Bomben in einem Raster, sprengen Wände und sammeln Fähigkeiten. Man spielt gegen ein bis vier Computergegner in drei Stärken, auf zwölf Karten in drei Größen mit Förderbändern, Klappen, Tunneln und Katapulten. Retro-Arcade, Party-Spiel, bomb arena game, maze blaster.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Pixelify+Sans:wght@700&family=VT323&display=swap">
 <style>
@@ -37,8 +37,8 @@ section.on{display:block}
 #poster{position:relative;overflow:hidden;min-height:330px}
 #sky{position:absolute;inset:0;width:100%;height:100%}
 #home h1{position:absolute;left:0;right:0;top:max(4.5vh,env(safe-area-inset-top));text-align:center;font-size:clamp(54px,15vmin,130px);color:var(--paper);text-shadow:0 .05em 0 #94200f,0 .09em 0 var(--ink)}
-#crew{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;justify-content:center;width:min(100%,900px);padding:0 6px}
-#crew button{flex:1;border:0;background:none;box-shadow:none;padding:0;border-radius:4px;position:relative;display:grid;justify-items:center;color:var(--paper)}
+#crew{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:grid;justify-items:center;width:min(100%,900px);touch-action:pan-y;user-select:none;-webkit-user-select:none}#cnav{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(3% + min(150px,24vh,20vw)*1.1 + 34px);width:min(100%,900px);padding:0 10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:6}#cnav button{pointer-events:auto}#c-me{min-height:40px;padding:4px 14px;margin:0 auto;font-size:20px}
+#crew button{grid-area:1/1;width:20%;transition:none!important;border:0;background:none;box-shadow:none;padding:0;border-radius:4px;position:relative;display:grid;justify-items:center;color:var(--paper)}
 #crew canvas{width:100%;max-width:min(150px,24vh);transform-origin:50% 90%}
 #crew b{font-size:15px;padding:1px 10px;border-radius:4px}
 #crew [aria-pressed=true] canvas{transform:scale(1.22)}#crew [aria-pressed=true] b{background:var(--butter);color:var(--ink)}
@@ -61,8 +61,8 @@ section.on{display:block}
 .stick2{position:sticky;bottom:calc(-1*max(20px,env(safe-area-inset-bottom)));padding-bottom:max(18px,env(safe-area-inset-bottom))!important;background:linear-gradient(transparent,var(--ink) 30%);padding:18px 0 4px;display:grid}
 .stick2 button{font:400 30px "VT323",ui-monospace,monospace;min-height:60px}
 #solo{margin:0;max-width:none}.maps small{font-size:17px!important;line-height:1!important}
-#o-char{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:520px}#o-char button{padding:4px 0;display:grid;justify-items:center;font-size:20px;background:var(--plum)}#o-char canvas{width:48px}#o-char [aria-pressed=true]{background:var(--butter);color:var(--ink)}
-#o-com{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.com{display:grid;grid-template-columns:52px 1fr;gap:0 10px;align-items:center;background:var(--plum);padding:8px 10px}.com canvas{width:52px;grid-row:1/3}.pick{grid-column:1/3;display:flex;gap:6px;margin-top:8px}.pick button{flex:1;min-width:0;padding:3px 0;display:grid;place-items:center}.com .pick canvas{width:32px;grid-row:auto}.pick [aria-pressed=true]{background:var(--butter)}.pick button:disabled{opacity:.28}.com b{font:400 23px "VT323",monospace}
+#o-char{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:600px}@media(min-width:600px){#o-char{grid-template-columns:repeat(10,minmax(0,1fr))}}#o-char button{padding:4px 0;display:grid;justify-items:center;font-size:20px;background:var(--plum)}#o-char canvas{width:42px}#o-char [aria-pressed=true]{background:var(--butter);color:var(--ink)}
+#o-com{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.com{display:grid;grid-template-columns:52px 1fr;gap:0 10px;align-items:center;background:var(--plum);padding:8px 10px}.com canvas{width:52px;grid-row:1/3}.pick{grid-column:1/3;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:8px}.pick button{flex:1;min-width:0;padding:3px 0;display:grid;place-items:center}.com .pick canvas{width:32px;grid-row:auto}.pick [aria-pressed=true]{background:var(--butter)}.pick button:disabled{opacity:.28}.com b{font:400 23px "VT323",monospace}
 #steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#steps button{padding:4px;background:var(--plum);box-shadow:none;min-height:44px}#steps button:disabled{opacity:.5}#steps [aria-current]{background:var(--red);opacity:1}
 #rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:10px}.rule{background:var(--plum);padding:12px 14px;display:grid;gap:8px;align-content:space-between}
 .seg{flex-wrap:wrap}.seg.mid{justify-content:center}.seg.mid button{padding:6px 8px;font-size:21px}
@@ -85,9 +85,9 @@ section.on{display:block}
  #setup{--f:clamp(22px,min(1.9vw,3.35vh),46px)}#setup.on{display:grid;align-content:safe center}#setup>.in{width:min(94vw,calc(var(--f)*52));max-width:none;gap:calc(var(--f)*.55)}
  #setup button{font-size:var(--f);min-height:calc(var(--f)*1.9);padding:calc(var(--f)*.25) calc(var(--f)*.7)}#setup h2{font-size:calc(var(--f)*1.8)}#setup h3{font-size:calc(var(--f)*1.2)}#setup .muted{font-size:max(15px,calc(var(--f)*.66))}
  #setup .ic{width:calc(var(--f)*2);padding:0}#setup .ic svg{width:calc(var(--f)*1.1);height:calc(var(--f)*1.1)}#setup .stick2 button{font-size:calc(var(--f)*1.3);min-height:calc(var(--f)*2.3)}
- #o-char{max-width:calc(var(--f)*30)}#setup #o-char button{padding:4px 0;font-size:calc(var(--f)*.9)}#o-char canvas{width:calc(var(--f)*2.6)}
+ #o-char{max-width:calc(var(--f)*30)}#setup #o-char button{padding:4px 0;font-size:calc(var(--f)*.9)}#o-char{grid-template-columns:repeat(10,minmax(0,1fr))}#o-char canvas{width:min(100%,calc(var(--f)*2.1))}
  #o-com{grid-template-columns:repeat(2,minmax(0,1fr))}.com{grid-template-columns:calc(var(--f)*2.6) 1fr}.com canvas{width:calc(var(--f)*2.5)}.com b{font-size:var(--f)}#setup .pick button{padding:3px 0}.com .pick canvas{width:calc(var(--f)*1.5)}
- #solo{grid-template-columns:auto 1fr;gap:calc(var(--f)*.55) calc(var(--f)*1.6)!important;align-items:start}#mates,#o-com{grid-column:1/-1}#o-char{width:calc(var(--f)*21)}#solo>div:not(#mates):not(#o-com){display:grid;gap:calc(var(--f)*.35)}
+ #solo{grid-template-columns:auto 1fr;gap:calc(var(--f)*.55) calc(var(--f)*1.6)!important;align-items:start}#mates,#o-com{grid-column:1/-1}#o-char{width:calc(var(--f)*26)}#solo>div:not(#mates):not(#o-com){display:grid;gap:calc(var(--f)*.35)}
  #setup #ownmaps button{font-size:calc(var(--f)*.95)}#gearbox summary,#gearbox summary b,#gsum{font-size:calc(var(--f)*1.05)!important}.stepper b,.stepper button{font-size:calc(var(--f)*1.25)}#setup .stepper button{width:calc(var(--f)*2.2)}#setup .seg button{padding-left:calc(var(--f)*.55);padding-right:calc(var(--f)*.55)}#rules{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--f)*.5)}
  #reelw{--cw:min(46vw,40vh)}
  #menu{--g:clamp(23px,min(1.6vw,3vh),38px)}#menu button,#lobby input,#lobby label,#lobby .pl b{font-size:var(--g)}#menu .go{font-size:calc(var(--g)*1.4)}#menu .big,#lobby{width:min(100%,calc(var(--g)*29))}#ostat{font-size:max(15px,calc(var(--g)*.62))}#mpos{font-size:var(--f)}
@@ -160,7 +160,7 @@ kbd{background:var(--paper);color:var(--ink);border-radius:4px;padding:1px 8px;f
 </head>
 <body>
 <section id="home">
-  <div id="poster"><canvas id="sky" aria-hidden="true"></canvas><h1>Knallbande</h1><div id="crew" role="group" aria-label="Deine Figur"></div></div>
+  <div id="poster"><canvas id="sky" aria-hidden="true"></canvas><h1>Knallbande</h1><div id="crew" role="group" aria-label="Deine Figur"></div><div id="cnav"><button class="ic" id="c-prev" aria-label="Figuren nach links drehen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="c-me" hidden></button><button class="ic" id="c-next" aria-label="Figuren nach rechts drehen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
   <div id="menu">
     <div id="lobby" hidden>
       <div id="l-out"><form id="f-open"><label for="mycode">Dein Lobbycode</label><div><input id="mycode" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button id="b-open" class="hot">Öffnen</button></div></form>
@@ -177,7 +177,7 @@ kbd{background:var(--paper);color:var(--ink);border-radius:4px;padding:1px 8px;f
 <section id="setup"><div class="in">
   <div class="bar"><button class="ic" id="b-sback" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="s-title">Wer spielt mit?</h2></div>
   <nav id="steps" aria-label="Schritte"></nav>
-  <div id="step0" class="in"><div id="solo" class="in"><div class="in"><h3>Deine Figur</h3><div id="o-char"></div></div><div id="mates" hidden><h3>Aus deiner Lobby</h3><div id="matel"></div></div><div class="in"><h3>Computergegner</h3><div class="seg" id="o-count"></div><p class="muted" id="comhint"></p></div><div id="o-com"></div></div>
+  <div id="step0" class="in"><div id="solo" class="in"><div class="in"><h3>Deine Figur: <span id="o-mine"></span></h3><div id="o-char"></div></div><div id="mates" hidden><h3>Aus deiner Lobby</h3><div id="matel"></div></div><div class="in"><h3>Computergegner</h3><div class="seg" id="o-count"></div><p class="muted" id="comhint"></p></div><div id="o-com"></div></div>
     <div class="slots" id="slots" hidden></div><p class="muted" id="ctlhint" hidden></p></div>
   <div id="step1" hidden><div id="rules"></div><details id="gearbox"><summary><b>Startausrüstung</b> <span id="gsum">Normal</span></summary><p class="muted">Damit beginnt jede Runde, ohne dass man es einsammeln muss. Gilt für alle, auch für die COM.</p><p id="gown" hidden></p><div id="gear"></div></details></div>
   <div id="step2" class="in" hidden><div class="seg mid" id="o-size" role="group" aria-label="Größe"></div><div class="row" id="ownmaps"><button id="b-own">Bearbeiten</button></div>
