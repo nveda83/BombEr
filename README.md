@@ -1,6 +1,6 @@
 # Knallbande
 
-Ein Bomben-Arena-Spiel im alten Pixel-Stil für Handy, Tablet und PC. Fünf Tiere legen Bomben in einem Raster, sprengen Wände und sammeln Fähigkeiten. Gespielt wird allein gegen den Computer oder online zu viert, auf fertigen Maps oder auf selbst gebauten.
+Ein Bomben-Arena-Spiel im alten Pixel-Stil für Handy, Tablet und PC. Fünf Figuren legen Bomben in einem Raster, sprengen Wände und sammeln Fähigkeiten. Gespielt wird allein gegen den Computer oder online zu viert, auf fertigen Maps oder auf selbst gebauten.
 
 Das Spiel läuft komplett im Browser und braucht keine Anmeldung. Eigene Maps bleiben in dem Browser gespeichert, in dem sie gebaut wurden.
 

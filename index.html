@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Knallbande</title>
-<meta name="claude:search" content="Knallbande ist ein Bomben-Arena-Spiel im alten Pixel-Stil für Handy und PC. Fünf Tiere (Axolotl, Ente, Hase, Kater, Frosch) legen Bomben in einem Raster, sprengen Wände und sammeln Fähigkeiten. Man spielt gegen ein bis vier Computergegner in drei Stärken, auf zwölf Karten in drei Größen mit Förderbändern, Klappen, Tunneln und Katapulten. Retro-Arcade, Party-Spiel, bomb arena game, maze blaster.">
+<meta name="claude:search" content="Knallbande ist ein Bomben-Arena-Spiel im alten Pixel-Stil für Handy und PC. Fünf Figuren (Pink, Gelb, Weiß, Schwarz, Grün) legen Bomben in einem Raster, sprengen Wände und sammeln Fähigkeiten. Man spielt gegen ein bis vier Computergegner in drei Stärken, auf zwölf Karten in drei Größen mit Förderbändern, Klappen, Tunneln und Katapulten. Retro-Arcade, Party-Spiel, bomb arena game, maze blaster.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Pixelify+Sans:wght@700&family=VT323&display=swap">
 <style>
@@ -134,7 +134,7 @@ section.on{display:block}
 #eside{display:grid;gap:8px;align-content:start;min-width:0}#edit #etabs button{padding:4px 10px;min-height:40px;font-size:20px}#etabs{display:flex;gap:6px;flex-wrap:nowrap}#etabs button:not(.ic){flex:1;white-space:nowrap}#etabs .add{background:none;border:2px dashed var(--butter);color:var(--butter);box-shadow:none}#edit #etabs .ic{padding:0;width:42px}
 #pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}#edit #pal button{padding:4px 2px;display:grid;justify-items:center;align-content:start;gap:2px;background:var(--plum);font-size:16px;min-width:0}#edit #pal [aria-pressed=true]{background:var(--butter);color:var(--ink)}#pal canvas{width:min(100%,40px);height:auto}
 #etool{gap:6px;flex-wrap:nowrap}#etool #b-test{flex:1}#emsg{min-height:44px;line-height:22px;font-size:15px}#etip{font-size:15px;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ownmaps{justify-content:center}#ownmaps button{font-size:21px}
-#menu #b-hmaps{grid-column:1/-1}#ipal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:5px;background:var(--plum);border-radius:4px}#ipal p{grid-column:1/-1;margin:0;font-size:14px;line-height:18px}#edit #ipal button{padding:4px 2px;min-width:0;display:grid;justify-items:center;align-content:start;gap:2px;font-size:16px;line-height:16px}#edit #ipal [aria-pressed=true]{color:var(--ink)}#edit #ipal [aria-pressed=true]{background:var(--butter)}#ipal canvas{width:min(100%,38px);height:auto}
+#menu #b-hmaps{grid-column:1/-1}#ipal{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;padding:5px;background:var(--plum);border-radius:4px}#ipal p{grid-column:1/-1;margin:0;font-size:14px;line-height:18px}#edit #ipal button{padding:4px 2px;min-width:0;display:grid;justify-items:center;align-content:start;gap:2px;font-size:16px;line-height:16px}#edit #ipal [aria-pressed=true]{color:var(--ink)}#edit #ipal [aria-pressed=true]{background:var(--butter)}#ipal canvas{width:min(100%,38px);height:auto}
 #edit #etabs [aria-pressed=true]{background:var(--butter);color:var(--ink)}#edit #pal .bin[aria-pressed=true]{background:var(--red);color:#fff}#ecw.del{outline:4px solid var(--red);outline-offset:-2px;border-radius:4px}
 #gearbox{background:var(--plum);padding:0 14px;margin-top:10px}#gearbox summary{cursor:pointer;font:400 23px/1.2 "VT323",monospace;padding:12px 0;min-height:46px}#gearbox summary b{font-weight:400}#gsum{color:var(--butter);margin-left:10px}#gearbox p{margin:0 0 6px}#gear,.gearg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:6px 22px;padding-bottom:12px}#gear .rule,.gearg .rule{padding:6px 0;align-content:start}
 .stepper{display:flex;align-items:center;gap:8px}#setup{scroll-padding-bottom:110px}.stepper input{padding:0!important;border:0;background:none;flex:1;min-width:60px;width:100px;height:44px;margin:0;accent-color:var(--butter);cursor:pointer}.stepper button{flex:none}.stepper b{font:400 30px "VT323",monospace;min-width:1.6em;text-align:center}.stepper button{width:52px;padding:0;font-size:30px}
@@ -142,9 +142,9 @@ section.on{display:block}
 .own1{display:grid;gap:6px;align-content:start}.own1>button:last-child{text-align:center;display:block;padding:6px;background:var(--line);min-height:44px}.own1>button.hot:last-child{background:var(--red)}.maps button>*{min-width:0;overflow-wrap:anywhere}.plus{aspect-ratio:13/11;display:grid;place-items:center;border:4px dashed var(--butter);border-radius:4px;color:var(--butter)}.plus svg{width:44%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:square}
 @media(max-width:640px){#edit .bar{gap:6px}#edit .bar button{padding:6px 8px}#pal span,#ipal span{display:none}#etip{font-size:14px;min-height:20px}}
 @media(orientation:portrait){#etabs{grid-row:1}#etool{grid-row:2}#pal{grid-row:3}#ipal{grid-row:4}#etip,#emsg{grid-row:5;grid-column:1}#etip{white-space:normal!important}#eside:has(#emsg:not(:empty)) #etip{visibility:hidden}}
-@media(orientation:landscape){#edit.on{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(320px,42vw,620px);gap:10px 18px}#edit .bar{grid-column:1/-1}#eside{overflow-y:auto;padding:0 4px 8px 0}#pal{grid-template-columns:repeat(5,minmax(0,1fr))}#ipal{grid-template-columns:repeat(4,minmax(0,1fr))}#edit #ipal button{grid-template-columns:auto 1fr;align-items:center;align-content:center;justify-items:start;gap:4px;padding:4px 3px;text-align:left;font-size:15px;line-height:14px}#ipal canvas{width:28px}#ipal span{min-width:0}#etip{white-space:normal}}
+@media(orientation:landscape){#edit.on{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(320px,42vw,620px);gap:10px 18px}#edit .bar{grid-column:1/-1}#eside{overflow-y:auto;padding:0 4px 8px 0}#pal{grid-template-columns:repeat(5,minmax(0,1fr))}#ipal{grid-template-columns:repeat(3,minmax(0,1fr))}#edit #ipal button{grid-template-columns:auto 1fr;align-items:center;align-content:center;justify-items:start;gap:4px;padding:4px 3px;text-align:left;font-size:15px;line-height:14px}#ipal canvas{width:28px}#ipal span{min-width:0}#etip{white-space:normal}}
 @media(orientation:landscape) and (max-height:640px){#pal{grid-template-columns:repeat(8,minmax(0,1fr))}#pal span{display:none}#eside{gap:6px}}
-@media(orientation:landscape) and (max-height:480px){#edit.on{gap:6px 12px}#edit #pal button,#edit #ipal button{min-height:36px;padding:2px;display:grid;place-items:center}#pal canvas,#ipal canvas{width:28px}#ipal{grid-template-columns:repeat(8,minmax(0,1fr));padding:4px}#ipal p,#ipal span{display:none}#etip{white-space:nowrap}#edit #ipal button{grid-template-columns:1fr}#edit button,#edit #etabs button{min-height:38px}}
+@media(orientation:landscape) and (max-height:480px){#edit.on{gap:6px 12px}#edit #pal button,#edit #ipal button{min-height:36px;padding:2px;display:grid;place-items:center}#pal canvas,#ipal canvas{width:28px}#ipal{grid-template-columns:repeat(9,minmax(0,1fr));padding:4px}#ipal p,#ipal span{display:none}#etip{white-space:nowrap}#edit #ipal button{grid-template-columns:1fr}#edit button,#edit #etabs button{min-height:38px}}
 @media(pointer:fine) and (min-width:900px) and (min-height:560px){#edit,#maps{--f:clamp(21px,min(1.75vw,3.1vh),40px)}#edit button,#edit .bar input,#maps button{font-size:var(--f)}#edit #etabs button{font-size:calc(var(--f)*.92)}#edit #pal button,#edit #ipal button{font-size:calc(var(--f)*.72);line-height:1}#ipal p{font-size:max(15px,calc(var(--f)*.68));line-height:1.3}#pal canvas{width:calc(var(--f)*1.9)}#ipal canvas{width:calc(var(--f)*1.5)}#eset .card{max-width:min(86vw,calc(var(--f)*30))}.erow b{font-size:calc(var(--f)*1.05)}.erow p{font-size:max(15px,calc(var(--f)*.68))}#eset h2{font-size:calc(var(--f)*1.4)}#eset h3{font-size:calc(var(--f)*1.05)}#maps .maps small{font-size:max(17px,calc(var(--f)*.7))!important}#etip,#emsg{font-size:max(15px,calc(var(--f)*.68));line-height:1.35;min-height:1.4em;white-space:normal}
  #maps .in{max-width:min(94vw,1500px)}#maps .maps{grid-template-columns:repeat(auto-fill,minmax(max(170px,14vw),1fr))}#maps .muted{font-size:max(16px,calc(var(--f)*.68))}}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px 34px}.help>div{display:grid;gap:8px;align-content:start}
@@ -320,14 +320,14 @@ const MAPS = [
 const no5 = m => { const o = { ...m }; for (const k of ['rows', 'small', 'large']) if (Array.isArray(o[k])) o[k] = o[k].map(r => String(r).replace(/5/g, '.')); return o; };
 MAPS.forEach((m, i) => { MAPS[i] = no5(m); });
 /* Wände mit festgelegtem Extra: Zeichen in der Map -> Extra (Q, weil G schon das Tor ist) */
-const WI = { B: 'B', F: 'F', S: 'S', K: 'K', P: 'P', Q: 'G', b: 'b', f: 'f' }, FI = { C: 'B', E: 'F', H: 'S', I: 'K', J: 'P', M: 'G', N: 'b', O: 'f' }, /* offen auf dem Boden */
+const WI = { B: 'B', F: 'F', S: 'S', K: 'K', P: 'P', Q: 'G', b: 'b', f: 'f', Z: 's' }, FI = { C: 'B', E: 'F', H: 'S', I: 'K', J: 'P', M: 'G', N: 'b', O: 'f', Y: 's' }, /* offen auf dem Boden */
   floorOf = Object.fromEntries(Object.keys(WI).map(w => [w, Object.keys(FI).find(f => FI[f] === WI[w])])), wiCount = s => [...s].filter(c => WI[c] || FI[c]).length;
 /* Startausrüstung einer Map, auf gültige Werte gebracht. null: keine eigene */
 function fixGear(g) { if (!g || typeof g !== 'object') return null; const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+v) || lo)); return { bombs: n(g.bombs, 1, 15), range: n(g.range, 1, 15), spd: n(g.spd, 0, 19), kick: g.kick === true, kind: g.kind === 'P' || g.kind === 'G' ? g.kind : '' }; }
-const ITEMS = { B: 'Mehr Bomben', F: 'Mehr Reichweite', S: 'Schneller', K: 'Bomben kicken', P: 'Stachelbomben', G: 'Gummibomben', b: 'Eine Bombe weniger', f: 'Weniger Reichweite' };
-const ITEM_BAG = 'BBBBBBBBFFFFFFFFSSSSSKKKPPPGGGbbff';
+const ITEMS = { B: 'Mehr Bomben', F: 'Mehr Reichweite', S: 'Schneller', K: 'Bomben kicken', P: 'Stachelbomben', G: 'Gummibomben', b: 'Eine Bombe weniger', f: 'Weniger Reichweite', s: 'Langsamer' };
+const ITEM_BAG = 'BBBBBBBBFFFFFFFFSSSSSKKKPPPGGGbbffss';
 /* Fähigkeiten als Buchstaben, damit sie auch übers Netz passen */
-const BAD = 'bf'; /* schlechte Extras */
+const BAD = 'bfs'; /* schlechte Extras */
 const ABIL = { K: 'kick', G: 'rubber', P: 'pierce' };
 
 const at = (x, y) => y * W + x;
@@ -361,7 +361,7 @@ const sdHold = () => N - (W - (H - 5)) * 5;
 
 function newRound(map, slots, opt = {}, rnd = Math.random) {
   setSize(map.rows[0].length, map.rows.length);
-  const bag = opt.curses === false ? ITEM_BAG.replace(/[bf]/g, '') : ITEM_BAG;
+  const bag = opt.curses === false ? ITEM_BAG.replace(/[bfs]/g, '') : ITEM_BAG;
   const src = map.rows.join(''), grid = [], hidden = {}, fixed = {}, lying = {}, spawns = [];
   for (let i = 0; i < N; i++) {
     let ch = src[i];
@@ -392,7 +392,8 @@ function newRound(map, slots, opt = {}, rnd = Math.random) {
 function fire(G, type, x, y, a) { G.ev.push([++G.evn, type, +(+x).toFixed(1), +(+y).toFixed(1), a === undefined ? 0 : a]); if (G.ev.length > 14) G.ev.shift(); }
 const cellOf = p => at(Math.round(p.x), Math.round(p.y));
 const bombAt = (G, c) => G.bombs.find(b => !b.air && cellOf(b) === c);
-const speedOf = p => p.curse > 0 && p.ct === 2 ? 1.7 : p.curse > 0 && p.ct === 3 ? 8 : 3.3 + Math.min(p.spd, 6) * 0.45 + Math.max(0, p.spd - 6) * 0.23; /* eingesammelt geht es bis 6, als Startwert bis 19 */
+const SLOWEST = -4;
+const speedOf = p => p.curse > 0 && p.ct === 2 ? 1.7 : p.curse > 0 && p.ct === 3 ? 8 : 3.3 + Math.min(p.spd, 6) * (p.spd < 0 ? 0.35 : 0.45) + Math.max(0, p.spd - 6) * 0.23; /* eingesammelt geht es bis 6, als Startwert bis 19. Unter 0 wird man langsamer als am Anfang, bei SLOWEST ist Schluss: dann sind es noch 1,9 Felder pro Sekunde */
 const noStand = ch => solid(ch) || ch === 'o' || ch === 'j';
 
 /* Tunnel haben feste Seitenwände: hinein und hinaus geht es nur an den Enden, wo der Tunnel geradeaus weiterläuft */
@@ -634,6 +635,7 @@ if (it === 'B') p.bombs = Math.max(p.bombs, Math.min(8, p.bombs + 1));
       if (it === 'F') p.range = Math.max(p.range, Math.min(9, p.range + 1));
       if (it === 'b') p.bombs = Math.max(1, p.bombs - 1);
       if (it === 'f') p.range = Math.max(1, p.range - 1);
+      if (it === 's') p.spd = Math.max(SLOWEST, p.spd - 1);
       if (it === 'P') p.rubber = false; if (it === 'G') p.pierce = false; /* nur eine besondere Bombenart zugleich */
       if (it === 'S') p.spd = Math.max(p.spd, Math.min(6, p.spd + 1));
       if (ABIL[it]) p[ABIL[it]] = true;
@@ -823,7 +825,7 @@ function checkMap(map) { return map.rows && map.rows[0] ? sized(map, () => check
 const checkAll = m => [m.rows, m.small, m.large].filter(Boolean).map(rows => checkMap({ rows })).find(Boolean) || '';
 function checkRows(map) {
   const s = map.rows.join('').replace(/5/g, '.');
-  if (s.length !== N || /[^.#x?ki<>^voTAXhmgGry()nu=|LRUDjsdect1-5BFSKPQbfCEHIJMNO]/.test(s)) return 'Die Map ist beschädigt.';
+  if (s.length !== N || /[^.#x?ki<>^voTAXhmgGry()nu=|LRUDjsdect1-5BFSKPQbfCEHIJMNOYZ]/.test(s)) return 'Die Map ist beschädigt.';
   for (let n = 1; n <= 4; n++) if (s.split(String(n)).length !== 2) return 'Startplatz ' + n + ' fehlt.';
   const g = s.split('').map(c => (c >= '1' && c <= '5') || FI[c] ? '.' : c === '?' || WI[c] ? 'x' : c), G = { grid: g };
   const sp = [1, 2, 3, 4].map(n => s.indexOf(n));
@@ -874,7 +876,7 @@ const mapCode = m => ['KB2', m.theme, encodeURIComponent(m.name), m.only || '', 
 function parseMap(code) {
   const a = String(code).trim().split('~'), old = a[0] === 'KB1' && a.length === 4; if (!old && !(a[0] === 'KB2' && a.length >= 8 && a.length <= 10)) return null;
   let name = 'Map'; try { name = decodeURIComponent(a[2]).slice(0, 24) || name; } catch (e) {}
-  const only = old ? 'n' : a[3], cut = (s, z) => { const [w, h] = SIZES[z]; return typeof s === 'string' && s.length === w * h && !/[^.#x?ki<>^voTAXhmgGry()nu=|LRUDjsdect1-5BFSKPQbfCEHIJMNO]/.test(s) ? Array.from({ length: h }, (_, y) => s.slice(y * w, y * w + w)) : null; };
+  const only = old ? 'n' : a[3], cut = (s, z) => { const [w, h] = SIZES[z]; return typeof s === 'string' && s.length === w * h && !/[^.#x?ki<>^voTAXhmgGry()nu=|LRUDjsdect1-5BFSKPQbfCEHIJMNOYZ]/.test(s) ? Array.from({ length: h }, (_, y) => s.slice(y * w, y * w + w)) : null; };
   /* only: die Größen, für die es die Map gibt, etwa „n“ oder „kn“. Leer heißt alle */
   if (!/^k?n?g?$/.test(only)) return null; const one = only.length === 1, has = z => !one && (!only || only.includes(z)), rows = cut(old ? a[3] : a[5], one ? only : has('n') ? 'n' : only[0]), small = has('k') ? cut(a[6], 'k') : null, large = has('g') ? cut(a[7], 'g') : null; if (!rows || (has('k') && !small) || (has('g') && !large)) return null;
   /* dry: aus Wänden ohne festgelegtes Extra kommt nichts */
@@ -905,11 +907,11 @@ function unpack(s) {
 <script>
 /* ===== Grafik im alten Pixel-Stil: 16 x 16 Bildpunkte pro Feld, alles selbst gezeichnet ===== */
 const CREW = [
-  { id: 'axi', name: 'Axi', kind: 'Axolotl', main: '#f078a8', dark: '#b84078', light: '#f8c0d8', fx: '#f85898' },
-  { id: 'quitte', name: 'Quitte', kind: 'Ente', main: '#f8d030', dark: '#c88810', light: '#f8f0a0', fx: '#f8a800' },
-  { id: 'flocke', name: 'Flocke', kind: 'Hase', main: '#f8f8f8', dark: '#a8a8c0', light: '#f8f8f8', fx: '#78b8f8' },
-  { id: 'russ', name: 'Ruß', kind: 'Kater', main: '#484058', dark: '#282038', light: '#787090', fx: '#a858e0' },
-  { id: 'quak', name: 'Quak', kind: 'Frosch', main: '#58b840', dark: '#287828', light: '#b0e070', fx: '#40d848' },
+  { id: 'axi', name: 'Axi', kind: 'pink', main: '#f078a8', dark: '#b84078', light: '#f8c0d8', fx: '#f85898' },
+  { id: 'quitte', name: 'Quitte', kind: 'gelb', main: '#f8d030', dark: '#c88810', light: '#f8f0a0', fx: '#f8a800' },
+  { id: 'flocke', name: 'Flocke', kind: 'weiß', main: '#f8f8f8', dark: '#a8a8c0', light: '#f8f8f8', fx: '#78b8f8' },
+  { id: 'russ', name: 'Ruß', kind: 'schwarz', main: '#34343c', dark: '#1c1c22', light: '#64646e', fx: '#a858e0' },
+  { id: 'quak', name: 'Quak', kind: 'grün', main: '#58b840', dark: '#287828', light: '#b0e070', fx: '#40d848' },
 ];
 const THEMES = {
   /* Eine Palette für alle Karten: grüner Boden und dunkelgrüner Rand, dazu die Wände der Burg */
@@ -946,39 +948,31 @@ function blit(c, im, x, y, s, ox = im.width / 2, oy = im.height / 2, flip = fals
   if (flip) { c.save(); c.translate(X + w, Y); c.scale(-1, 1); c.drawImage(im, 0, 0, w, h); c.restore(); } else c.drawImage(im, X, Y, w, h);
 }
 
-/* Figuren: ein schlichter Körper, dazu nur Ohren, Schnabel, Kiemen oder Augen */
+/* Figuren nach eigener Zeichnung: großer kantig-runder Kopf, Striche als Augen, breites Lächeln, dicke Hände an dünnen Armen, klobige Füße. Nur die Farbe unterscheidet sie */
 function critterSprite(k, view, step, mood) {
-  return spr('c' + k + view + step + mood, 20, 24, P => {
-    const C = CREW[k], side = view === 's', back = view === 'u', f = side ? 2 : 0, foot = k === 1 ? '#e87018' : C.dark;
-    if (k === 3 && !back) P(C.dark, side ? 2 : 16, 13, 2, 5); if (k === 3 && !back) P(C.dark, side ? 1 : 17, 11, 2, 3); if (k === 0 && side) { P(C.dark, 2, 16, 3, 2); P(C.dark, 1, 14, 2, 3); }
-    P(foot, step === 1 ? 6 : 5, step === 1 ? 19 : 20, 4, 2); P(foot, step === 2 ? 10 : 11, step === 2 ? 19 : 20, 4, 2);
-    if (k === 0) for (const y of [8, 11, 14]) { P(C.dark, 1, y, 4, 1); P(C.dark, 15, y, 4, 1); P(C.dark, 1, y - 1, 1, 1); P(C.dark, 18, y - 1, 1, 1); }
-    if (k === 2) for (const x of side ? [6, 10] : [6, 11]) { P(C.main, x, 1, 3, 8); if (!back) P('#f898b0', x + 1, 2, 1, 5); }
-    if (k === 3) for (const x of [4, 12]) { P(C.main, x, 5, 4, 3); P(C.main, x === 4 ? 4 : 14, 3, 2, 2); }
-    if (k === 1) { P(C.main, 9, 4, 1, 3); P(C.main, 11, 5, 1, 2); }
-    if (k === 4) { P(C.main, 5, 5, 4, 3); P(C.main, 11, 5, 4, 3); }
-    P(C.main, 6, 7, 8, 1); P(C.main, 5, 8, 10, 1); P(C.main, 4, 9, 12, 9); P(C.main, 5, 18, 10, 2);
-    P(C.dark, 14, 10, 2, 8); P(C.dark, 5, 19, 10, 1); P(C.dark, 13, 18, 2, 1);
-    if (!back) { P(C.light, 7 + f, 15, 6, 4); }
-    else { if (k === 2) P(C.dark, 8, 16, 4, 3); if (k === 3) { P(C.dark, 9, 12, 2, 7); } }
+  return spr('c' + k + view + step + mood, 24, 24, P => {
+    const C = CREW[k], m = C.main, d = C.dark, side = view === 's', back = view === 'u', e = k === 3 ? '#f8f8f8' : INK, up = n => step === n ? 1 : 0;
+    const hand = (x, y) => { P(m, x + 1, y, 2, 4); P(m, x, y + 1, 4, 2); P(d, x + 1, y + 3, 2, 1); P(d, x + 3, y + 2, 1, 1); };
+    const foot = (x, y, left) => { P(m, x, y, 5, 2); P(d, x, y + 1, 5, 1); P(m, left ? x + 3 : x, y - 2, 2, 2); };
+    if (side) { const a = step === 1 ? 3 : step === 2 ? -3 : 0; P(m, 15 + (a > 0 ? 1 : 0), 14, 2, 1); hand(15 + a / 3, 14 - (a ? 1 : 0)); P(d, 13, 18, 2, 2); P(d, 13, 20 - up(2), 5, 2); foot(8, 20 - up(1), false); }
+    else { foot(6, 20 - up(1), true); foot(13, 20 - up(2), false); P(m, 7, 13); P(m, 6, 14, 1, 2); hand(2, 14 - up(2)); P(m, 16, 13); P(m, 17, 14, 1, 2); hand(18, 14 - up(1)); }
+    /* Körper, oben der Schatten vom Kopf */
+    P(m, 8, 13, 8, 4); P(d, 9, 12, 6, 1); P(d, 15, 13, 1, 4); P(d, 9, 17, 6, 1);
+    /* Kopf: links oben kantig, rechts oben runder */
+    P(m, 7, 2, 8, 1); P(m, 6, 3, 11, 1); P(m, 6, 4, 12, 7); P(m, 7, 11, 10, 1); P(C.light, 7, 3, 4, 1); P(C.light, 7, 4, 1, 2); P(d, 17, 5, 1, 6); P(d, 8, 11, 9, 1); P(d, 16, 10, 1, 1);
+    if (side) { const x = 9 + (step === 1 ? -1 : step === 2 ? 1 : 0); P(INK, x, 13, 6, 4); P(INK, x + 1, 12, 4, 6); P(m, x + 2, 12, 2, 2); hand(x + 1, 13); }
     if (back) return;
-    const e = k === 3 ? '#f8e038' : INK, ey = k === 4 ? 6 : 10, xs = side ? [8 + f, 12 + f] : [6, 12];
-    for (const x of xs) {
-      if (mood === 'x') { P(e, x, ey, 1, 1); P(e, x + 1, ey + 1, 1, 1); P(e, x + 1, ey - 1, 1, 1); P(e, x, ey + 2, 1, 1); continue; }
-      if (k === 4) { P('#f8f8f8', x, ey - 1 + 0, 2, 2); P(INK, x + (side ? 1 : 0), ey, 1, 1); continue; }
-      if (mood === 'b') P(e, x, ey + 1, 2, 1); else P(e, x, ey, 2, 2);
+    for (const x of side ? [12, 16] : [9, 14]) {
+      if (mood === 'x') { for (const [a, b] of [[-1, 4], [1, 4], [0, 5], [-1, 6], [1, 6]]) P(e, x + a, b); continue; }
+      if (mood === 'b') P(e, x, 6); else P(e, x, 4, 1, 3);
     }
-    if (k === 0) { P('#f85898', 5 + f, 13, 2, 1); P('#f85898', 13, 13, 2, 1); P(INK, 8 + f, 13, 4, 1); }
-    if (k === 1) { if (side) P('#e87018', 14, 12, 5, 2); else { P('#e87018', 7, 12, 6, 2); P('#a84808', 7, 14, 6, 1); } }
-    if (k === 2) { P('#f07090', 9 + f, 12, 2, 1); P(INK, 9 + f, 14, 2, 1); }
-    if (k === 3) { P('#e08898', 9 + f, 12, 2, 1); P('#d8d0e0', 4, 13, 2, 1); P('#d8d0e0', 14, 13, 2, 1); }
-    if (k === 4) P(INK, 6 + f, 12, 8 - f, 1);
+    const f = side ? 2 : 0; if (mood === 'x') { P(e, 10 + f, 9, 4, 1); return; } P(e, 8 + f, 8); P(e, 15 + f, 8); P(e, 9 + f, 9, 6, 1);
   }, INK);
 }
 function critter(c, k, x, y, s, o = {}) {
   const dir = o.dir || 'd', w = o.walk, step = w === undefined ? 0 : [1, 0, 2, 0][((w / 2.2 | 0) % 4 + 4) % 4], blink = ((o.t || 0) + k * 0.7) % 3.4 < 0.12;
   const v = dir === 'l' || dir === 'r' ? 's' : dir; if (!o.noShadow) blit(c, spr('shadow', 14, 4, P => { P('rgba(16,8,24,.35)', 1, 0, 12, 4); P('rgba(16,8,24,.35)', 0, 1, 14, 2); }), x, y, s);
-  blit(c, critterSprite(k, v, step, o.dizzy ? 'x' : blink ? 'b' : 'n'), x, y - (step ? s / 16 : 0), s, 10, 22, dir === 'l');
+  blit(c, critterSprite(k, v, step, o.dizzy ? 'x' : blink ? 'b' : 'n'), x, y - (step ? s / 16 : 0), s, 12, 22, dir === 'l');
 }
 
 /* Bomben: die normale ist schwarz, die Stachelbombe blau mit Zacken, die Gummibombe hell mit Ringen. Wem sie gehört, sieht man ihnen nicht an */
@@ -1015,12 +1009,16 @@ const FLAMEPIX = ['0000010000', '0000110000', '0100111000', '0110111100', '11101
 const ITEMCOL = { B: '#c83028', F: '#e87818', M: '#f0a800', S: '#2888d8', K: '#906030', X: '#c02870', W: '#3858c8', R: '#188890', L: '#b84820', P: '#9038b8', C: '#a07020', D: '#507888', H: '#189070', J: '#483850' };
 function itemArt(c, type, x, y, s) {
   blit(c, spr('i' + type, 16, 16, P => {
-    P('#f8f0d8', 1, 1, 14, 14); P('#b8a078', 1, 14, 14, 1); P('#b8a078', 14, 1, 1, 14); P({ b: '#a04048', f: '#281838', F: '#281838', G: '#48b070' }[type] || ITEMCOL[type] || '#888', 2, 2, 12, 12);
+    P('#f8f0d8', 1, 1, 14, 14); P('#b8a078', 1, 14, 14, 1); P('#b8a078', 14, 1, 1, 14); P({ s: '#707838', b: '#a04048', f: '#281838', F: '#281838', G: '#48b070' }[type] || ITEMCOL[type] || '#888', 2, 2, 12, 12);
     if (type === 'P') { P('#2050d8', 5, 5, 6, 6); for (const [a, b] of [[7, 3], [7, 11], [3, 7], [11, 7], [4, 4], [10, 4], [4, 10], [10, 10]]) P('#ffffff', a, b, 2, 2); P('#88b0ff', 6, 6, 2, 2); return; }
     if (type === 'G') { P('#1868a8', 5, 3, 6, 10); P('#1868a8', 3, 5, 10, 6); P('#a8e0f8', 5, 4, 6, 8); P('#a8e0f8', 4, 5, 8, 6); P('#ffffff', 5, 5, 2, 2); P('#1868a8', 4, 8, 8, 1); return; }
     if (type === 'F' || type === 'f') { /* gleiche Flamme: warm für mehr, blau für weniger Reichweite */
       const pal = type === 'F' ? ['', '#f05818', '#f8b820', '#fff8d0'] : ['', '#2868e0', '#58b8f8', '#e8f8ff'];
       FLAMEPIX.forEach((r, y) => [...r].forEach((k, x) => { if (+k) P(pal[k], x + 3, y + 2, 1, 1); })); return;
+    }
+    if (type === 's') { /* Schnecke: langsamer */
+      P('#f8f0d8', 3, 11, 10, 2); P('#f8f0d8', 11, 7, 2, 5); P('#f8f0d8', 10, 5); P('#f8f0d8', 13, 5); P('#f8f0d8', 11, 6); P('#f8f0d8', 12, 6); P(INK, 12, 8);
+      P('#a05828', 4, 5, 5, 6); P('#a05828', 3, 6, 7, 4); P('#e8a050', 5, 6, 3, 1); P('#e8a050', 4, 7, 1, 2); P('#e8a050', 5, 9, 3, 1); P('#e8a050', 8, 7, 1, 2); P('#e8a050', 6, 8); return;
     }
     if (type === 'b') { /* Bombe wie beim guten Extra, dazu ein Minus */
       for (let r = 0; r < 8; r++) { const b = parseInt(GLYPH.B.slice(r * 2, r * 2 + 2), 16) || 0; for (let q = 0; q < 8; q++) if (b >> (7 - q) & 1) P(r < 2 ? '#f8d030' : '#000000', q + 3, r + 3); } P('#ffffff', 5, 7, 1, 1);
@@ -1169,8 +1167,8 @@ function arrow(c, x, y, S) { blit(c, spr('arrow', 9, 7, P => { for (let i = 0; i
 /* Ausgeschieden: ein Pappkästchen in der eigenen Farbe, mit Augen im Schlitz und zwei Füßen */
 function boxSprite(k, dir, step) {
   return spr('box' + k + dir + step, 18, 18, P => {
-    const C = CREW[k], e = k === 3 ? '#f8e038' : '#f8f8f8', f = { l: -2, r: 2 }[dir] || 0;
-    P(k === 1 ? '#e87018' : C.dark, 4, step === 1 ? 14 : 15, 3, 2); P(k === 1 ? '#e87018' : C.dark, 11, step === 2 ? 14 : 15, 3, 2);
+    const C = CREW[k], e = '#f8f8f8', f = { l: -2, r: 2 }[dir] || 0;
+    P(C.dark, 4, step === 1 ? 14 : 15, 3, 2); P(C.dark, 11, step === 2 ? 14 : 15, 3, 2);
     P(C.main, 2, 3, 14, 12); P(C.light, 2, 3, 14, 2); P(C.dark, 2, 13, 14, 2); P(C.dark, 14, 5, 2, 8); P(C.dark, 8, 3, 2, 2);
     if (dir !== 'u') { P(INK, 4 + f / 2, 7, 10, 4); P(e, 6 + f, 8, 2, 2); P(e, 10 + f, 8, 2, 2); } else P(C.dark, 5, 8, 6, 1);
   }, INK);
@@ -1437,7 +1435,7 @@ function drawRules() {
     ['rev', 'Rache als Kästchen', ['Wer raus ist, schaut zu', 'Wer raus ist, läuft als Kästchen im Feld weiter und legt Bomben', 'Als Kästchen Bomben legen. Wer jemanden erwischt, kommt zurück'][store.rev], [[0, 'Aus'], [1, 'An'], [2, 'Mit Rückkehr']]],
     ['shuffle', 'Startplätze', store.shuffle ? 'Jede Runde andere Ecken' : 'Du startest oben links, dann geht es im Uhrzeigersinn weiter', [[false, 'Fest'], [true, 'Zufällig']]],
     ['extras', 'Extras in Wänden', dry ? 'Auf der Map „' + pickd.name + '“ kommt nur heraus, was dort festgelegt ist' : '', [[1, 'Wenig'], [2, 'Normal'], [3, 'Viel']]],
-    ['curses', 'Schlechte Extras', 'Eine Bombe weniger und weniger Reichweite', yes],
+    ['curses', 'Schlechte Extras', 'Eine Bombe weniger, weniger Reichweite und langsamer', yes],
   ];
   if (is4) rules.push(['teams', 'Teams', 'Zwei gegen zwei. Eigene Bomben treffen auch Freunde', [[true, '2 gegen 2'], [false, 'Aus']]]);
   $('rules').replaceChildren(...rules.map(([k, t, d, list]) => { const g = el('div', { className: 'seg' }); g.id = 'r-' + k; g.setAttribute('role', 'group'); g.setAttribute('aria-label', t); seg(g, list, store[k], v => { store[k] = v; save(); drawRules(); }); return el('div', { className: 'rule' }, el('div', {}, el('h3', { textContent: t }), d ? el('p', { className: 'muted', textContent: d }) : ''), g); }));
@@ -1606,7 +1604,7 @@ function phaseOverlay() {
 let chipKey = '', ownKey = '-';
 function drawHud() {
   const me = view.G.players[meIdx];
-  const own = me && me.alive ? ['B' + me.bombs, 'F' + me.range, 'S' + (me.spd + 1), ...'KPG'.split('').filter(k => me[ABIL[k]])] : [], ok = own.join(); if (ok !== ownKey) { ownKey = ok; $('own').replaceChildren(...own.map(o => el('span', { title: ITEMS[o[0]] }, iconOf(q => itemArt(q, o[0], 24, 24, 48), 48), o.slice(1)))); }
+  const own = me && me.alive ? ['B' + me.bombs, 'F' + me.range, me.spd < 0 ? 's' + -me.spd : 'S' + (me.spd + 1), ...'KPG'.split('').filter(k => me[ABIL[k]])] : [], ok = own.join(); if (ok !== ownKey) { ownKey = ok; $('own').replaceChildren(...own.map(o => el('span', { title: ITEMS[o[0]] }, iconOf(q => itemArt(q, o[0], 24, 24, 48), 48), o.slice(1)))); }
   const G = view.G, k = JSON.stringify([view.slots.map(s => s.c), view.wins, G.players.map(p => p.alive), meIdx]);
   if (k !== chipKey) { chipKey = k; $('chips').replaceChildren(...view.slots.map((s, i) => el('div', { className: 'chip' + (G.players[i].alive ? '' : ' dead') + (i === meIdx ? ' me' : '') + (s.team === undefined ? '' : ' team' + s.team), title: s.name }, portrait(s.c, 32), el('span', { textContent: view.wins[i] })))); }
   const t = Math.ceil(G.time), s = G.time <= 0 ? 'Endspurt' : (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); if ($('clock').textContent !== s) { $('clock').textContent = s; $('clock').classList.toggle('hurry', t <= 15); }
@@ -1656,7 +1654,7 @@ function iconOf(f, z = 100) { const c = el('canvas', { width: z, height: z, clas
 function drawHelp() {
   $('h-online').hidden = !FEAT.online;
   const li = (c, a, b) => el('div', { className: 'it' }, c, el('div', {}, el('b', { textContent: a }), el('div', { className: 'muted', textContent: b })));
-  const txt = { B: 'Eine Bombe mehr gleichzeitig', F: 'Die Explosion reicht genau ein Feld weiter', S: 'Du läufst schneller', K: 'Lauf gegen eine Bombe, dann rutscht sie weg', P: 'Das Feuer sprengt alle Wände auf seinem Weg, so weit deine Reichweite geht. Nur feste Wände halten es auf. Ersetzt Gummibomben', G: 'Kickst du sie, prallt sie überall ab. Zum Wegschieben brauchst du „Bomben kicken“. Ersetzt Stachelbomben', b: 'Schlecht: Du kannst eine Bombe weniger legen, aber immer mindestens eine', f: 'Schlecht: Die Explosion reicht ein Feld weniger weit, aber immer mindestens eins' };
+  const txt = { B: 'Eine Bombe mehr gleichzeitig', F: 'Die Explosion reicht genau ein Feld weiter', S: 'Du läufst schneller', K: 'Lauf gegen eine Bombe, dann rutscht sie weg', P: 'Das Feuer sprengt alle Wände auf seinem Weg, so weit deine Reichweite geht. Nur feste Wände halten es auf. Ersetzt Gummibomben', G: 'Kickst du sie, prallt sie überall ab. Zum Wegschieben brauchst du „Bomben kicken“. Ersetzt Stachelbomben', b: 'Schlecht: Du kannst eine Bombe weniger legen, aber immer mindestens eine', f: 'Schlecht: Die Explosion reicht ein Feld weniger weit, aber immer mindestens eins', s: 'Schlecht: Du läufst langsamer, auch schon am Anfang. Stehen bleibst du nie' };
   $('hitems').replaceChildren(...Object.keys(ITEMS).map(k => li(iconOf(q => itemArt(q, k, 50, 52, 118)), ITEMS[k], txt[k])));
   const used = MAPS.map(m => m.rows.join('')).join(''), on = ch => FEAT.editor || used.includes(ch);
   $('htiles').replaceChildren(...[on('T') && li(tileIcon('T'), 'Tunnel', 'Darin sieht dich keiner, auch deine Bomben nicht. Feuer kommt trotzdem durch'), on('(') && li(iconOf(q => sawArt(q, '(', 50, 50, 32, -1)), 'Katapult', 'Leg eine Bombe auf eine Seite, lauf um die Mitte herum und tritt auf die andere, dann fliegt sie weg. Das geht auch mit Figuren'), on('R') && li(tileIcon('R'), 'Pfeil', 'Lenkt gekickte Bomben in seine Richtung'), on('j') && li(tileIcon('j'), 'Trampolin', 'Du springst in Laufrichtung über das nächste Feld'), on('s') && li(tileIcon('s'), 'Schalter', 'Tritt darauf, dann wechseln alle gelben Türen'), on('e') && li(tileIcon('e'), 'Schaltertür', 'Zu hält sie auch Feuer auf'), on('c') && li(tileIcon('c'), 'Bröckelboden', 'Bricht hinter dir weg und wächst nach acht Sekunden nach'), on('t') && li(iconOf(q => { trapArt(q, 1, 50, 50, 88, 0); }), 'Klappe', 'Immer zwei in derselben Farbe gehören zusammen. Bleibst du kurz darauf stehen, fällst du hinein und kommst bei der anderen heraus. Leg eine Bombe darauf und lauf schnell weg, dann fällt nur die Bombe durch'), on('r') && li(tileIcon('r'), 'Gleis', 'Blinkt es rot, kommt gleich ein Zug'), on('g') && li(tileIcon('G'), 'Tor', 'Geht alle fünf Sekunden auf und zu'), on('X') && li(tileIcon('X'), 'Stahlkiste', 'Braucht zwei Treffer'), on('h') && li(tileIcon('h'), 'Loch', 'Kein Durchgang, aber Feuer kommt hinüber'), on('m') && li(tileIcon('m'), 'Schlamm', 'Macht dich langsam'), on('i') && li(tileIcon('i'), 'Eis', 'Lässt du los, rutschst du weiter'), on('>') && li(tileIcon('>'), 'Förderband', 'Schiebt Figuren und Kugeln'), on('o') && li(tileIcon('o'), 'Portal', 'Bringt dich zum gegenüberliegenden Portal'), on('k') && li(tileIcon('k'), 'Pulverfass', 'Explodiert, wenn es getroffen wird')].filter(Boolean));

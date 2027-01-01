@@ -16,7 +16,7 @@ G=tn((G,p)=>{p.x=6;p.y=4});run(G,.5,{d:'d'});ok('no entry from side',G.players[0
 G=mk((G,p)=>{p.x=6;p.y=5;G.players[1].x=6;G.players[1].y=4;G.time=.01});run(G,1.2+sdHold()*SD_STEP+10);ok('final room stays open for a while',G.sd===sdHold()&&sides(G)===2&&G.grid[at(3,3)]!=='#'&&G.grid[at(2,2)]==='#');run(G,30);ok('then ends',G.over>0);
 const eat=(k,f)=>{const G=mk((G,p)=>{G.items[at(3,5)]=k;f&&f(p,G)});tick(G,1/60,[]);return G.players[0]};
 ok('F +1 only',eat('F').range===2&&eat('F',p=>p.range=4).range===5);ok('f -1, min 1',eat('f',p=>p.range=3).range===2&&eat('f').range===1);ok('b -1, min 1',eat('b',p=>p.bombs=3).bombs===2&&eat('b').bombs===1);ok('spike replaces rubber',(p=>p.pierce&&!p.rubber)(eat('P',p=>p.rubber=true)));
-ok('only simple items',Object.keys(ITEMS).sort().join('')==='BFGKPSbf'&&[...new Set(ITEM_BAG)].sort().join('')==='BFGKPSbf');
+ok('only simple items',Object.keys(ITEMS).sort().join('')==='BFGKPSbfs'&&[...new Set(ITEM_BAG)].sort().join('')==='BFGKPSbfs');
 for(const R of [1,2,3,4,6]){G=mk((G,p)=>{p.pierce=true;p.range=R;p.x=0;for(let x=1;x<=8;x++)G.grid[at(x,5)]='x'});tick(G,1/60,[{b:1}]);G.players[0].y=0;run(G,2.65);let n=0;for(let x=1;x<=8;x++)if(G.grid[at(x,5)]!=='x')n++;ok('spike range '+R+' breaks '+n,n===R)}
 G=mk((G,p)=>{p.pierce=true;p.range=5;p.x=0;for(const x of [1,2,4])G.grid[at(x,5)]='x';G.grid[at(3,5)]='#'});tick(G,1/60,[{b:1}]);G.players[0].y=0;run(G,2.65);ok('solid stops spikes',G.grid[at(2,5)]!=='x'&&G.grid[at(4,5)]==='x');
 G=mk((G,p)=>{p.pierce=true;p.range=3;G.grid[at(4,5)]='x';G.grid[at(5,5)]='x'});tick(G,1/60,[{b:1}]);G.players[0].y=0;run(G,2.65);ok('spikes through crates',G.grid[at(4,5)]!=='x'&&G.grid[at(5,5)]!=='x');
@@ -43,7 +43,7 @@ let G=newRound(MAPS[0],sl(3),{rev:2,shuffle:false});ok('fixed starts',cellOf(G.p
 G=newRound(MAPS[0],sl(4).map((s,i)=>({...s,team:i>>1})),{});kill(G,G.players[2]);tick(G,1/60,[]);const a=G.over;kill(G,G.players[3]);tick(G,1/60,[]);ok('teams end',a===0&&G.over>0);
 G=newRound(MAPS[0],sl(2),{end:false,time:.1});for(let k=0;k<60;k++)tick(G,1/60,[]);ok('no crush -> draw',G.draw&&G.over>.7&&!G.grid.some((c,i)=>i===1&&c==='#'));
 G=newRound(MAPS[0],sl(2),{});for(let x=0;x<13;x++)G.grid[at(x,2)]='r';G.players[0].x=5;G.players[0].y=2;for(let k=0;k<60*9;k++)tick(G,1/60,[]);ok('train hits',!G.players[0].alive);
-G=newRound(fitMap(MAPS[0],'g'),sl(5),{curses:false,extras:3});ok('large 15x13, no curses',W===15&&H===13&&SPIRAL.length===195&&!Object.values(G.hidden).some(k=>'bf'.includes(k)));
+G=newRound(fitMap(MAPS[0],'g'),sl(5),{curses:false,extras:3});ok('large 15x13, no curses',W===15&&H===13&&SPIRAL.length===195&&!Object.values(G.hidden).some(k=>'bfs'.includes(k)));
 `)();
 new Function(require('fs').readFileSync('src/engine.js','utf8')+`;const ok=(n,v)=>console.log(v?'OK  ':'FAIL',n);
 const put=(r,x,y,s)=>r.map((q,j)=>j===y?q.slice(0,x)+s+q.slice(x+s.length):q);let rows=MAPS[0].rows.map(r=>r.replace(/[?x]/g,'.'));[...'BFSKPQbf'].forEach((c,i)=>{rows=put(rows,3+(i%4)*2,i<4?4:8,c)});
@@ -64,5 +64,9 @@ const rows=MAPS[0].rows.map((r,y)=>y===4?r.slice(0,4)+'QxH'+r.slice(7):r),m={nam
 // Tempo 20 durch jede Map: nie in festen Feldern, Klappe/Katapult/Band greifen
 let in_=0;for(const M of MAPS.filter(m=>!m.extra)){const G=newRound(M,[{c:0,kind:'human'},{c:1,kind:'human'}],{gear:{spd:19}});for(const p of G.players)p.inv=1e9;let d='r';for(let k=0;k<60*40;k++){if(k%9===0)d='udlr'[Math.random()*4|0];tick(G,1/60,[{d},{d:'udlr'[(k/7|0)%4]}]);for(const p of G.players)if(!p.air&&(solid(G.grid[cellOf(p)])||!inside(Math.round(p.x),Math.round(p.y))))in_++}}ok('speed 20 never in walls '+in_,!in_);
 const E={theme:'std',rows:Array.from({length:11},(_,y)=>y===0?'1...........2':y===10?'4...........3':'.............')};const v=s=>{const G=newRound(E,[{c:0,kind:'human'},{c:1,kind:'human'}],{gear:{spd:s}});for(let k=0;k<30;k++)tick(G,1/60,[{d:'r'}]);return G.players[0].x*2};console.log('Felder/s Tempo 1,7,14,20:',[0,6,13,19].map(s=>v(s).toFixed(1)).join(' '));
+// Langsamer: wirkt schon beim Anfangstempo, sechs davon lassen einen trotzdem laufen, auch gegen ein Band
+{const S=E.rows.map((r,y)=>y===0?'1YYYYYY.....2':r),G=newRound({...E,rows:S},[{c:0,kind:'human'},{c:1,kind:'human'}],{}),p=G.players[0],v0=speedOf(p);let one=0;for(let k=0;k<60*5;k++){tick(G,1/60,[{d:'r'}]);if(!one&&p.spd<0)one=speedOf(p)}ok('slower at once '+v0+' > '+one.toFixed(2),one<v0&&one>2.5);ok('slowest '+speedOf(p).toFixed(2)+' still walks x='+p.x.toFixed(1),p.spd===-4&&speedOf(p)>1.8&&p.x>7);
+const B=newRound({...E,rows:E.rows.map((r,y)=>y===0?'1.<<<<<.....2':r)},[{c:0,kind:'human'},{c:1,kind:'human'}],{gear:{spd:-4}});for(let k=0;k<60*18;k++)tick(B,1/60,[{d:'r'}]);ok('against belt x='+B.players[0].x.toFixed(1),B.players[0].x>7);
+p.spd=-4;G.items[at(Math.round(p.x),0)]='S';tick(G,1/60,[{}]);ok('faster again',p.spd===-3);ok('map with slower',!checkMap({rows:S})&&parseMap(mapCode({name:'a',theme:'std',only:'n',hand:'n',rows:S})).rows[0]===S[0])}
 const T=newRound({...E,rows:E.rows.map((r,y)=>y===5?'...t.....t...':r)},[{c:0,kind:'human'},{c:1,kind:'human'}],{gear:{spd:19}});const p=T.players[0];p.x=0;p.y=5;for(let k=0;k<240;k++)tick(T,1/60,[p.x<2.85&&k<60?{d:'r'}:{}]);ok('trap at speed 20 '+p.x.toFixed(2),Math.round(p.x)===9);
 `)();

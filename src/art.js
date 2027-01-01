@@ -1,10 +1,10 @@
 /* ===== Grafik im alten Pixel-Stil: 16 x 16 Bildpunkte pro Feld, alles selbst gezeichnet ===== */
 const CREW = [
-  { id: 'axi', name: 'Axi', kind: 'Axolotl', main: '#f078a8', dark: '#b84078', light: '#f8c0d8', fx: '#f85898' },
-  { id: 'quitte', name: 'Quitte', kind: 'Ente', main: '#f8d030', dark: '#c88810', light: '#f8f0a0', fx: '#f8a800' },
-  { id: 'flocke', name: 'Flocke', kind: 'Hase', main: '#f8f8f8', dark: '#a8a8c0', light: '#f8f8f8', fx: '#78b8f8' },
-  { id: 'russ', name: 'Ruß', kind: 'Kater', main: '#484058', dark: '#282038', light: '#787090', fx: '#a858e0' },
-  { id: 'quak', name: 'Quak', kind: 'Frosch', main: '#58b840', dark: '#287828', light: '#b0e070', fx: '#40d848' },
+  { id: 'axi', name: 'Axi', kind: 'pink', main: '#f078a8', dark: '#b84078', light: '#f8c0d8', fx: '#f85898' },
+  { id: 'quitte', name: 'Quitte', kind: 'gelb', main: '#f8d030', dark: '#c88810', light: '#f8f0a0', fx: '#f8a800' },
+  { id: 'flocke', name: 'Flocke', kind: 'weiß', main: '#f8f8f8', dark: '#a8a8c0', light: '#f8f8f8', fx: '#78b8f8' },
+  { id: 'russ', name: 'Ruß', kind: 'schwarz', main: '#34343c', dark: '#1c1c22', light: '#64646e', fx: '#a858e0' },
+  { id: 'quak', name: 'Quak', kind: 'grün', main: '#58b840', dark: '#287828', light: '#b0e070', fx: '#40d848' },
 ];
 const THEMES = {
   /* Eine Palette für alle Karten: grüner Boden und dunkelgrüner Rand, dazu die Wände der Burg */
@@ -41,39 +41,31 @@ function blit(c, im, x, y, s, ox = im.width / 2, oy = im.height / 2, flip = fals
   if (flip) { c.save(); c.translate(X + w, Y); c.scale(-1, 1); c.drawImage(im, 0, 0, w, h); c.restore(); } else c.drawImage(im, X, Y, w, h);
 }
 
-/* Figuren: ein schlichter Körper, dazu nur Ohren, Schnabel, Kiemen oder Augen */
+/* Figuren nach eigener Zeichnung: großer kantig-runder Kopf, Striche als Augen, breites Lächeln, dicke Hände an dünnen Armen, klobige Füße. Nur die Farbe unterscheidet sie */
 function critterSprite(k, view, step, mood) {
-  return spr('c' + k + view + step + mood, 20, 24, P => {
-    const C = CREW[k], side = view === 's', back = view === 'u', f = side ? 2 : 0, foot = k === 1 ? '#e87018' : C.dark;
-    if (k === 3 && !back) P(C.dark, side ? 2 : 16, 13, 2, 5); if (k === 3 && !back) P(C.dark, side ? 1 : 17, 11, 2, 3); if (k === 0 && side) { P(C.dark, 2, 16, 3, 2); P(C.dark, 1, 14, 2, 3); }
-    P(foot, step === 1 ? 6 : 5, step === 1 ? 19 : 20, 4, 2); P(foot, step === 2 ? 10 : 11, step === 2 ? 19 : 20, 4, 2);
-    if (k === 0) for (const y of [8, 11, 14]) { P(C.dark, 1, y, 4, 1); P(C.dark, 15, y, 4, 1); P(C.dark, 1, y - 1, 1, 1); P(C.dark, 18, y - 1, 1, 1); }
-    if (k === 2) for (const x of side ? [6, 10] : [6, 11]) { P(C.main, x, 1, 3, 8); if (!back) P('#f898b0', x + 1, 2, 1, 5); }
-    if (k === 3) for (const x of [4, 12]) { P(C.main, x, 5, 4, 3); P(C.main, x === 4 ? 4 : 14, 3, 2, 2); }
-    if (k === 1) { P(C.main, 9, 4, 1, 3); P(C.main, 11, 5, 1, 2); }
-    if (k === 4) { P(C.main, 5, 5, 4, 3); P(C.main, 11, 5, 4, 3); }
-    P(C.main, 6, 7, 8, 1); P(C.main, 5, 8, 10, 1); P(C.main, 4, 9, 12, 9); P(C.main, 5, 18, 10, 2);
-    P(C.dark, 14, 10, 2, 8); P(C.dark, 5, 19, 10, 1); P(C.dark, 13, 18, 2, 1);
-    if (!back) { P(C.light, 7 + f, 15, 6, 4); }
-    else { if (k === 2) P(C.dark, 8, 16, 4, 3); if (k === 3) { P(C.dark, 9, 12, 2, 7); } }
+  return spr('c' + k + view + step + mood, 24, 24, P => {
+    const C = CREW[k], m = C.main, d = C.dark, side = view === 's', back = view === 'u', e = k === 3 ? '#f8f8f8' : INK, up = n => step === n ? 1 : 0;
+    const hand = (x, y) => { P(m, x + 1, y, 2, 4); P(m, x, y + 1, 4, 2); P(d, x + 1, y + 3, 2, 1); P(d, x + 3, y + 2, 1, 1); };
+    const foot = (x, y, left) => { P(m, x, y, 5, 2); P(d, x, y + 1, 5, 1); P(m, left ? x + 3 : x, y - 2, 2, 2); };
+    if (side) { const a = step === 1 ? 3 : step === 2 ? -3 : 0; P(m, 15 + (a > 0 ? 1 : 0), 14, 2, 1); hand(15 + a / 3, 14 - (a ? 1 : 0)); P(d, 13, 18, 2, 2); P(d, 13, 20 - up(2), 5, 2); foot(8, 20 - up(1), false); }
+    else { foot(6, 20 - up(1), true); foot(13, 20 - up(2), false); P(m, 7, 13); P(m, 6, 14, 1, 2); hand(2, 14 - up(2)); P(m, 16, 13); P(m, 17, 14, 1, 2); hand(18, 14 - up(1)); }
+    /* Körper, oben der Schatten vom Kopf */
+    P(m, 8, 13, 8, 4); P(d, 9, 12, 6, 1); P(d, 15, 13, 1, 4); P(d, 9, 17, 6, 1);
+    /* Kopf: links oben kantig, rechts oben runder */
+    P(m, 7, 2, 8, 1); P(m, 6, 3, 11, 1); P(m, 6, 4, 12, 7); P(m, 7, 11, 10, 1); P(C.light, 7, 3, 4, 1); P(C.light, 7, 4, 1, 2); P(d, 17, 5, 1, 6); P(d, 8, 11, 9, 1); P(d, 16, 10, 1, 1);
+    if (side) { const x = 9 + (step === 1 ? -1 : step === 2 ? 1 : 0); P(INK, x, 13, 6, 4); P(INK, x + 1, 12, 4, 6); P(m, x + 2, 12, 2, 2); hand(x + 1, 13); }
     if (back) return;
-    const e = k === 3 ? '#f8e038' : INK, ey = k === 4 ? 6 : 10, xs = side ? [8 + f, 12 + f] : [6, 12];
-    for (const x of xs) {
-      if (mood === 'x') { P(e, x, ey, 1, 1); P(e, x + 1, ey + 1, 1, 1); P(e, x + 1, ey - 1, 1, 1); P(e, x, ey + 2, 1, 1); continue; }
-      if (k === 4) { P('#f8f8f8', x, ey - 1 + 0, 2, 2); P(INK, x + (side ? 1 : 0), ey, 1, 1); continue; }
-      if (mood === 'b') P(e, x, ey + 1, 2, 1); else P(e, x, ey, 2, 2);
+    for (const x of side ? [12, 16] : [9, 14]) {
+      if (mood === 'x') { for (const [a, b] of [[-1, 4], [1, 4], [0, 5], [-1, 6], [1, 6]]) P(e, x + a, b); continue; }
+      if (mood === 'b') P(e, x, 6); else P(e, x, 4, 1, 3);
     }
-    if (k === 0) { P('#f85898', 5 + f, 13, 2, 1); P('#f85898', 13, 13, 2, 1); P(INK, 8 + f, 13, 4, 1); }
-    if (k === 1) { if (side) P('#e87018', 14, 12, 5, 2); else { P('#e87018', 7, 12, 6, 2); P('#a84808', 7, 14, 6, 1); } }
-    if (k === 2) { P('#f07090', 9 + f, 12, 2, 1); P(INK, 9 + f, 14, 2, 1); }
-    if (k === 3) { P('#e08898', 9 + f, 12, 2, 1); P('#d8d0e0', 4, 13, 2, 1); P('#d8d0e0', 14, 13, 2, 1); }
-    if (k === 4) P(INK, 6 + f, 12, 8 - f, 1);
+    const f = side ? 2 : 0; if (mood === 'x') { P(e, 10 + f, 9, 4, 1); return; } P(e, 8 + f, 8); P(e, 15 + f, 8); P(e, 9 + f, 9, 6, 1);
   }, INK);
 }
 function critter(c, k, x, y, s, o = {}) {
   const dir = o.dir || 'd', w = o.walk, step = w === undefined ? 0 : [1, 0, 2, 0][((w / 2.2 | 0) % 4 + 4) % 4], blink = ((o.t || 0) + k * 0.7) % 3.4 < 0.12;
   const v = dir === 'l' || dir === 'r' ? 's' : dir; if (!o.noShadow) blit(c, spr('shadow', 14, 4, P => { P('rgba(16,8,24,.35)', 1, 0, 12, 4); P('rgba(16,8,24,.35)', 0, 1, 14, 2); }), x, y, s);
-  blit(c, critterSprite(k, v, step, o.dizzy ? 'x' : blink ? 'b' : 'n'), x, y - (step ? s / 16 : 0), s, 10, 22, dir === 'l');
+  blit(c, critterSprite(k, v, step, o.dizzy ? 'x' : blink ? 'b' : 'n'), x, y - (step ? s / 16 : 0), s, 12, 22, dir === 'l');
 }
 
 /* Bomben: die normale ist schwarz, die Stachelbombe blau mit Zacken, die Gummibombe hell mit Ringen. Wem sie gehört, sieht man ihnen nicht an */
@@ -110,12 +102,16 @@ const FLAMEPIX = ['0000010000', '0000110000', '0100111000', '0110111100', '11101
 const ITEMCOL = { B: '#c83028', F: '#e87818', M: '#f0a800', S: '#2888d8', K: '#906030', X: '#c02870', W: '#3858c8', R: '#188890', L: '#b84820', P: '#9038b8', C: '#a07020', D: '#507888', H: '#189070', J: '#483850' };
 function itemArt(c, type, x, y, s) {
   blit(c, spr('i' + type, 16, 16, P => {
-    P('#f8f0d8', 1, 1, 14, 14); P('#b8a078', 1, 14, 14, 1); P('#b8a078', 14, 1, 1, 14); P({ b: '#a04048', f: '#281838', F: '#281838', G: '#48b070' }[type] || ITEMCOL[type] || '#888', 2, 2, 12, 12);
+    P('#f8f0d8', 1, 1, 14, 14); P('#b8a078', 1, 14, 14, 1); P('#b8a078', 14, 1, 1, 14); P({ s: '#707838', b: '#a04048', f: '#281838', F: '#281838', G: '#48b070' }[type] || ITEMCOL[type] || '#888', 2, 2, 12, 12);
     if (type === 'P') { P('#2050d8', 5, 5, 6, 6); for (const [a, b] of [[7, 3], [7, 11], [3, 7], [11, 7], [4, 4], [10, 4], [4, 10], [10, 10]]) P('#ffffff', a, b, 2, 2); P('#88b0ff', 6, 6, 2, 2); return; }
     if (type === 'G') { P('#1868a8', 5, 3, 6, 10); P('#1868a8', 3, 5, 10, 6); P('#a8e0f8', 5, 4, 6, 8); P('#a8e0f8', 4, 5, 8, 6); P('#ffffff', 5, 5, 2, 2); P('#1868a8', 4, 8, 8, 1); return; }
     if (type === 'F' || type === 'f') { /* gleiche Flamme: warm für mehr, blau für weniger Reichweite */
       const pal = type === 'F' ? ['', '#f05818', '#f8b820', '#fff8d0'] : ['', '#2868e0', '#58b8f8', '#e8f8ff'];
       FLAMEPIX.forEach((r, y) => [...r].forEach((k, x) => { if (+k) P(pal[k], x + 3, y + 2, 1, 1); })); return;
+    }
+    if (type === 's') { /* Schnecke: langsamer */
+      P('#f8f0d8', 3, 11, 10, 2); P('#f8f0d8', 11, 7, 2, 5); P('#f8f0d8', 10, 5); P('#f8f0d8', 13, 5); P('#f8f0d8', 11, 6); P('#f8f0d8', 12, 6); P(INK, 12, 8);
+      P('#a05828', 4, 5, 5, 6); P('#a05828', 3, 6, 7, 4); P('#e8a050', 5, 6, 3, 1); P('#e8a050', 4, 7, 1, 2); P('#e8a050', 5, 9, 3, 1); P('#e8a050', 8, 7, 1, 2); P('#e8a050', 6, 8); return;
     }
     if (type === 'b') { /* Bombe wie beim guten Extra, dazu ein Minus */
       for (let r = 0; r < 8; r++) { const b = parseInt(GLYPH.B.slice(r * 2, r * 2 + 2), 16) || 0; for (let q = 0; q < 8; q++) if (b >> (7 - q) & 1) P(r < 2 ? '#f8d030' : '#000000', q + 3, r + 3); } P('#ffffff', 5, 7, 1, 1);
@@ -264,8 +260,8 @@ function arrow(c, x, y, S) { blit(c, spr('arrow', 9, 7, P => { for (let i = 0; i
 /* Ausgeschieden: ein Pappkästchen in der eigenen Farbe, mit Augen im Schlitz und zwei Füßen */
 function boxSprite(k, dir, step) {
   return spr('box' + k + dir + step, 18, 18, P => {
-    const C = CREW[k], e = k === 3 ? '#f8e038' : '#f8f8f8', f = { l: -2, r: 2 }[dir] || 0;
-    P(k === 1 ? '#e87018' : C.dark, 4, step === 1 ? 14 : 15, 3, 2); P(k === 1 ? '#e87018' : C.dark, 11, step === 2 ? 14 : 15, 3, 2);
+    const C = CREW[k], e = '#f8f8f8', f = { l: -2, r: 2 }[dir] || 0;
+    P(C.dark, 4, step === 1 ? 14 : 15, 3, 2); P(C.dark, 11, step === 2 ? 14 : 15, 3, 2);
     P(C.main, 2, 3, 14, 12); P(C.light, 2, 3, 14, 2); P(C.dark, 2, 13, 14, 2); P(C.dark, 14, 5, 2, 8); P(C.dark, 8, 3, 2, 2);
     if (dir !== 'u') { P(INK, 4 + f / 2, 7, 10, 4); P(e, 6 + f, 8, 2, 2); P(e, 10 + f, 8, 2, 2); } else P(C.dark, 5, 8, 6, 1);
   }, INK);

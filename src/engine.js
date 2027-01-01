@@ -95,14 +95,14 @@ const MAPS = [
 const no5 = m => { const o = { ...m }; for (const k of ['rows', 'small', 'large']) if (Array.isArray(o[k])) o[k] = o[k].map(r => String(r).replace(/5/g, '.')); return o; };
 MAPS.forEach((m, i) => { MAPS[i] = no5(m); });
 /* Wände mit festgelegtem Extra: Zeichen in der Map -> Extra (Q, weil G schon das Tor ist) */
-const WI = { B: 'B', F: 'F', S: 'S', K: 'K', P: 'P', Q: 'G', b: 'b', f: 'f' }, FI = { C: 'B', E: 'F', H: 'S', I: 'K', J: 'P', M: 'G', N: 'b', O: 'f' }, /* offen auf dem Boden */
+const WI = { B: 'B', F: 'F', S: 'S', K: 'K', P: 'P', Q: 'G', b: 'b', f: 'f', Z: 's' }, FI = { C: 'B', E: 'F', H: 'S', I: 'K', J: 'P', M: 'G', N: 'b', O: 'f', Y: 's' }, /* offen auf dem Boden */
   floorOf = Object.fromEntries(Object.keys(WI).map(w => [w, Object.keys(FI).find(f => FI[f] === WI[w])])), wiCount = s => [...s].filter(c => WI[c] || FI[c]).length;
 /* Startausrüstung einer Map, auf gültige Werte gebracht. null: keine eigene */
 function fixGear(g) { if (!g || typeof g !== 'object') return null; const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+v) || lo)); return { bombs: n(g.bombs, 1, 15), range: n(g.range, 1, 15), spd: n(g.spd, 0, 19), kick: g.kick === true, kind: g.kind === 'P' || g.kind === 'G' ? g.kind : '' }; }
-const ITEMS = { B: 'Mehr Bomben', F: 'Mehr Reichweite', S: 'Schneller', K: 'Bomben kicken', P: 'Stachelbomben', G: 'Gummibomben', b: 'Eine Bombe weniger', f: 'Weniger Reichweite' };
-const ITEM_BAG = 'BBBBBBBBFFFFFFFFSSSSSKKKPPPGGGbbff';
+const ITEMS = { B: 'Mehr Bomben', F: 'Mehr Reichweite', S: 'Schneller', K: 'Bomben kicken', P: 'Stachelbomben', G: 'Gummibomben', b: 'Eine Bombe weniger', f: 'Weniger Reichweite', s: 'Langsamer' };
+const ITEM_BAG = 'BBBBBBBBFFFFFFFFSSSSSKKKPPPGGGbbffss';
 /* Fähigkeiten als Buchstaben, damit sie auch übers Netz passen */
-const BAD = 'bf'; /* schlechte Extras */
+const BAD = 'bfs'; /* schlechte Extras */
 const ABIL = { K: 'kick', G: 'rubber', P: 'pierce' };
 
 const at = (x, y) => y * W + x;
@@ -136,7 +136,7 @@ const sdHold = () => N - (W - (H - 5)) * 5;
 
 function newRound(map, slots, opt = {}, rnd = Math.random) {
   setSize(map.rows[0].length, map.rows.length);
-  const bag = opt.curses === false ? ITEM_BAG.replace(/[bf]/g, '') : ITEM_BAG;
+  const bag = opt.curses === false ? ITEM_BAG.replace(/[bfs]/g, '') : ITEM_BAG;
   const src = map.rows.join(''), grid = [], hidden = {}, fixed = {}, lying = {}, spawns = [];
   for (let i = 0; i < N; i++) {
     let ch = src[i];
@@ -167,7 +167,8 @@ function newRound(map, slots, opt = {}, rnd = Math.random) {
 function fire(G, type, x, y, a) { G.ev.push([++G.evn, type, +(+x).toFixed(1), +(+y).toFixed(1), a === undefined ? 0 : a]); if (G.ev.length > 14) G.ev.shift(); }
 const cellOf = p => at(Math.round(p.x), Math.round(p.y));
 const bombAt = (G, c) => G.bombs.find(b => !b.air && cellOf(b) === c);
-const speedOf = p => p.curse > 0 && p.ct === 2 ? 1.7 : p.curse > 0 && p.ct === 3 ? 8 : 3.3 + Math.min(p.spd, 6) * 0.45 + Math.max(0, p.spd - 6) * 0.23; /* eingesammelt geht es bis 6, als Startwert bis 19 */
+const SLOWEST = -4;
+const speedOf = p => p.curse > 0 && p.ct === 2 ? 1.7 : p.curse > 0 && p.ct === 3 ? 8 : 3.3 + Math.min(p.spd, 6) * (p.spd < 0 ? 0.35 : 0.45) + Math.max(0, p.spd - 6) * 0.23; /* eingesammelt geht es bis 6, als Startwert bis 19. Unter 0 wird man langsamer als am Anfang, bei SLOWEST ist Schluss: dann sind es noch 1,9 Felder pro Sekunde */
 const noStand = ch => solid(ch) || ch === 'o' || ch === 'j';
 
 /* Tunnel haben feste Seitenwände: hinein und hinaus geht es nur an den Enden, wo der Tunnel geradeaus weiterläuft */
@@ -409,6 +410,7 @@ if (it === 'B') p.bombs = Math.max(p.bombs, Math.min(8, p.bombs + 1));
       if (it === 'F') p.range = Math.max(p.range, Math.min(9, p.range + 1));
       if (it === 'b') p.bombs = Math.max(1, p.bombs - 1);
       if (it === 'f') p.range = Math.max(1, p.range - 1);
+      if (it === 's') p.spd = Math.max(SLOWEST, p.spd - 1);
       if (it === 'P') p.rubber = false; if (it === 'G') p.pierce = false; /* nur eine besondere Bombenart zugleich */
       if (it === 'S') p.spd = Math.max(p.spd, Math.min(6, p.spd + 1));
       if (ABIL[it]) p[ABIL[it]] = true;
@@ -598,7 +600,7 @@ function checkMap(map) { return map.rows && map.rows[0] ? sized(map, () => check
 const checkAll = m => [m.rows, m.small, m.large].filter(Boolean).map(rows => checkMap({ rows })).find(Boolean) || '';
 function checkRows(map) {
   const s = map.rows.join('').replace(/5/g, '.');
-  if (s.length !== N || /[^.#x?ki<>^voTAXhmgGry()nu=|LRUDjsdect1-5BFSKPQbfCEHIJMNO]/.test(s)) return 'Die Map ist beschädigt.';
+  if (s.length !== N || /[^.#x?ki<>^voTAXhmgGry()nu=|LRUDjsdect1-5BFSKPQbfCEHIJMNOYZ]/.test(s)) return 'Die Map ist beschädigt.';
   for (let n = 1; n <= 4; n++) if (s.split(String(n)).length !== 2) return 'Startplatz ' + n + ' fehlt.';
   const g = s.split('').map(c => (c >= '1' && c <= '5') || FI[c] ? '.' : c === '?' || WI[c] ? 'x' : c), G = { grid: g };
   const sp = [1, 2, 3, 4].map(n => s.indexOf(n));
@@ -649,7 +651,7 @@ const mapCode = m => ['KB2', m.theme, encodeURIComponent(m.name), m.only || '', 
 function parseMap(code) {
   const a = String(code).trim().split('~'), old = a[0] === 'KB1' && a.length === 4; if (!old && !(a[0] === 'KB2' && a.length >= 8 && a.length <= 10)) return null;
   let name = 'Map'; try { name = decodeURIComponent(a[2]).slice(0, 24) || name; } catch (e) {}
-  const only = old ? 'n' : a[3], cut = (s, z) => { const [w, h] = SIZES[z]; return typeof s === 'string' && s.length === w * h && !/[^.#x?ki<>^voTAXhmgGry()nu=|LRUDjsdect1-5BFSKPQbfCEHIJMNO]/.test(s) ? Array.from({ length: h }, (_, y) => s.slice(y * w, y * w + w)) : null; };
+  const only = old ? 'n' : a[3], cut = (s, z) => { const [w, h] = SIZES[z]; return typeof s === 'string' && s.length === w * h && !/[^.#x?ki<>^voTAXhmgGry()nu=|LRUDjsdect1-5BFSKPQbfCEHIJMNOYZ]/.test(s) ? Array.from({ length: h }, (_, y) => s.slice(y * w, y * w + w)) : null; };
   /* only: die Größen, für die es die Map gibt, etwa „n“ oder „kn“. Leer heißt alle */
   if (!/^k?n?g?$/.test(only)) return null; const one = only.length === 1, has = z => !one && (!only || only.includes(z)), rows = cut(old ? a[3] : a[5], one ? only : has('n') ? 'n' : only[0]), small = has('k') ? cut(a[6], 'k') : null, large = has('g') ? cut(a[7], 'g') : null; if (!rows || (has('k') && !small) || (has('g') && !large)) return null;
   /* dry: aus Wänden ohne festgelegtes Extra kommt nichts */
