@@ -4,6 +4,7 @@
    Reserve: Mit der Adresse eines eigenen Cloudflare-Dienstes läuft alles über diesen (room.js, server/worker.js). */
 const SERVER = '', VIA_CF = !!SERVER || /\.workers\.dev$/.test(location.hostname);
 const FEAT = { local: false, online: /\.github\.io$|\.workers\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname), editor: true };
+FEAT.save = FEAT.online && !!(window.crypto && crypto.subtle); /* Spielstand mit Passwort (save.js), braucht dieselben offenen Verbindungen */
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const press = (e, v) => e.setAttribute('aria-pressed', !!v);
@@ -15,8 +16,9 @@ store.maps = store.maps.filter(m => m && Array.isArray(m.rows)).map(m => { const
 function freshSetup() { const d = JSON.parse(START); for (const k in d) if (!KEEP.includes(k) && k !== 'char') store[k] = d[k]; store.comc = CREW.map((_, i) => i).filter(c => c !== store.char); store.coms.length = Math.min(3, Math.max(0, 4 - Net.humans())); }
 if (!Array.isArray(store.coms) || !store.coms.length) store.coms = [2, 2, 2];
 if (!SIZES[store.size]) store.size = 'n';
+let saveHook = () => {}, showHook = () => {}; /* save.js */
 let lobbyPush = () => {}; /* net.js: neue Einstellungen in die Lobby melden */
-const save = () => { try { localStorage.setItem('kb.v1', JSON.stringify(store)); } catch (e) {} lobbyPush(); };
+const save = () => { try { localStorage.setItem('kb.v1', JSON.stringify(store)); } catch (e) {} lobbyPush(); saveHook(); };
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
 addEventListener('touchstart', () => { if (!touch) { touch = true; layoutPads(); } }, { passive: true });
@@ -29,7 +31,7 @@ function show(n) {
   if (n === 'edit') setSize(...SIZES[E.tab]); if (n === 'setup' && screen !== 'game') step = 0;
   screen = n; for (const s of document.querySelectorAll('section')) s.classList.toggle('on', s.id === n);
   Snd.playing = n === 'game'; if (n !== 'game') Snd.fast = false;
-  ({ home: drawHome, setup: drawSetup, maps: drawNew, edit: () => { sizeEditor(); drawEditor(); }, help: drawHelp }[n] || (() => {}))();
+  ({ home: drawHome, setup: drawSetup, maps: drawNew, edit: () => { sizeEditor(); drawEditor(); }, help: drawHelp }[n] || (() => {}))(); showHook();
 }
 for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => show(b.dataset.go);
 
