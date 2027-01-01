@@ -129,21 +129,30 @@ saveHook = () => Save.changed(); showHook = () => Save.apply();
 /* Fenster hinter dem Knopf oben rechts */
 let svBusy = '', svErr = '';
 const WEAK = /^(.)\1+$|^(0?123456789?0?|12345678\d*|87654321|qwert[zy].*|passwor[td]\d*|abcdefgh.*|knallbande\d*|spielstand\d*)$/i;
+/* Regeln nur fürs Anlegen. Beim Laden zählt allein, ob es den Spielstand gibt */
+const RULES = [['8 Zeichen oder mehr', p => [...p].length >= 8], ['eine Zahl', p => /[0-9]/.test(p)], ['ein Sonderzeichen, etwa ! ? # -', p => /[^\p{L}\p{N}\s]/u.test(p)]];
+const cleanPw = () => $('sv-pw').value.normalize('NFKC').trim();
+function drawRules() {
+  const p = cleanPw(), ul = $('sv-rules').lastElementChild; if (!ul.children.length) ul.append(...RULES.map(r => el('li', { textContent: r[0] })));
+  RULES.forEach((r, i) => { const ok = r[1](p), li = ul.children[i]; li.className = ok ? 'ok' : ''; li.setAttribute('aria-label', r[0] + (ok ? ', erfüllt' : ', fehlt noch')); });
+  $('sv-make').disabled = !!svBusy || !RULES.every(r => r[1](p)); $('sv-load').disabled = !!svBusy || !p;
+}
 function drawSave() {
   $('b-save2').classList.toggle('on', Save.on); if ($('sv').hidden) return; const on = Save.on && !svBusy, n = Object.keys(Save.st.m).length;
-  $('sv-out').hidden = on; $('sv-in').hidden = !on; for (const id of ['sv-pw', 'sv-load', 'sv-make']) $(id).disabled = !!svBusy; $('sv-msg').textContent = svBusy || svErr; $('sv-msg').className = svBusy ? 'muted' : 'err'; if (!on) return;
+  $('sv-out').hidden = on; $('sv-in').hidden = !on; $('sv-pw').disabled = !!svBusy; drawRules(); $('sv-msg').textContent = svBusy || svErr; $('sv-msg').className = svBusy ? 'muted' : 'err'; if (!on) return;
   const up = Save.live().length, safe = Save.stored && canon(Save.st) === Save.lastC;
   $('sv-n').textContent = (n === 1 ? 'Eine eigene Map' : n ? n + ' eigene Maps' : 'Deine eigenen Maps') + ' und dein Name werden auf allen Geräten mit deinem Passwort von selbst gleich gehalten.';
   $('sv-st').textContent = Save.full ? 'Das sind zu viele Maps auf einmal. Lösch ein paar, dann wird wieder gespeichert.' : !up ? 'Keine Verbindung. Ich versuche es weiter …' : safe ? 'Alles gespeichert.' : 'Wird gespeichert …';
 }
 async function enterSave(make) {
-  const pw = $('sv-pw').value.normalize('NFKC').trim(); Snd.fx('tap'); svErr = pw.length < 8 ? 'Das Passwort braucht mindestens acht Zeichen.' : make && WEAK.test(pw) ? 'Das errät man zu leicht. Nimm zum Beispiel drei Wörter hintereinander.' : ''; if (svErr) return drawSave();
+  const pw = cleanPw(); if (!pw || svBusy || (make && !RULES.every(r => r[1](pw)))) return; Snd.fx('tap'); svErr = make && WEAK.test(pw.replace(/[^\p{L}\p{N}]/gu, '')) ? 'Das errät man zu leicht. Nimm zum Beispiel drei Wörter hintereinander.' : ''; if (svErr) return drawSave();
   svBusy = make ? 'Wird angelegt …' : 'Wird geladen …'; drawSave(); let e; try { e = await Save.enter(pw, make); } catch (x) { Save.leave(); e = 'Das hat nicht geklappt. Versuch es noch mal.'; } svBusy = ''; svErr = e; if (!e) $('sv-pw').value = ''; drawSave();
 }
 if (FEAT.save) {
   $('b-save2').hidden = false; const shut = () => { if (!svBusy) { $('sv').hidden = true; $('sv-pw').value = ''; svErr = ''; $('b-save2').focus(); } };
   $('b-save2').onclick = () => { Snd.fx('tap'); $('sv').hidden = false; $('sv-off').textContent = 'Abmelden'; drawSave(); if (!Save.on && !touch) $('sv-pw').focus(); };
   $('sv-out').onsubmit = e => { e.preventDefault(); enterSave(false); }; $('sv-make').onclick = () => enterSave(true);
+  $('sv-pw').oninput = () => { if (svErr) { svErr = ''; drawSave(); } else drawRules(); };
   $('sv-x').onclick = $('sv-ok').onclick = shut; $('sv').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') shut(); });
   $('sv-off').onclick = () => { if ($('sv-off').textContent === 'Abmelden') { $('sv-off').textContent = 'Wirklich abmelden?'; return; } Save.leave(); drawSave(); };
   Save.start(); drawSave();

@@ -27,6 +27,7 @@ Aus dem Hauptordner starten, zum Beispiel `node tests/unit.js`. Die Tests im Bro
 
 Der Knopf „Spielstand“ oben rechts gleicht eigene Maps und den Namen zwischen Geräten ab (`src/save.js`). Aus dem Passwort entstehen auf dem Gerät zwei Schlüssel. Damit wird der Spielstand verschlüsselt und auf mehreren öffentlichen Nostr-Servern abgelegt. Ein Konto braucht niemand.
 
+- Ein neues Passwort braucht mindestens acht Zeichen, eine Zahl und ein Sonderzeichen. Beim Laden gelten diese Regeln nicht.
 - Das Passwort verlässt das Gerät nicht und lässt sich nicht zurückholen.
 - Der verschlüsselte Eintrag ist öffentlich abrufbar. Ein kurzes, einfaches Passwort könnte jemand durch Ausprobieren finden.
 - Die Server gehören Freiwilligen und geben keine Garantie. Jedes Gerät behält deshalb alles auch selbst und füllt leere Server wieder auf.
