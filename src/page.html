@@ -156,7 +156,7 @@ kbd{background:var(--paper);color:var(--ink);border-radius:4px;padding:1px 8px;f
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}.panel{background:var(--plum);border-radius:4px;padding:16px;display:grid;gap:12px}
 #b-save2{position:absolute;z-index:7;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px;align-items:center;min-height:44px;padding:4px 12px;font-size:20px}#b-save2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}#b-save2.on svg{stroke:var(--butter)}
 @media(orientation:portrait) and (max-width:700px){#home h1,#home.lob h1{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}#home.on,#home.lob.on{grid-template-rows:minmax(350px,1fr) auto}}
-#sv{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(32,8,38,.72);padding:12px}#sv .card{max-width:560px}#sv p{margin:0}#sv-out,#sv-in{display:grid;gap:12px;justify-items:center;margin:0;width:100%}#sv-out label{justify-self:start;font:400 22px "VT323",ui-monospace,monospace}#sv-pw{font:400 26px "VT323",ui-monospace,monospace}#sv-msg:empty{display:none}#sv-st{color:var(--butter);font-weight:700}
+#sv{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(32,8,38,.72);padding:12px}#sv .card{max-width:560px}#sv p{margin:0}#sv-out,#sv-in{display:grid;gap:12px;justify-items:center;margin:0;width:100%}#sv-out label{justify-self:start;font:400 22px "VT323",ui-monospace,monospace}#sv-pw{font:400 26px "VT323",ui-monospace,monospace}#sv-msg:empty{display:none}#sv-rules{justify-self:start;text-align:left;font-size:16px}#sv-rules ul{list-style:none;margin:2px 0 0;padding:0}#sv-rules li{color:#d5bfd0}#sv-rules li::before{content:"○";display:inline-block;width:1.5em}#sv-rules li.ok{color:var(--butter);font-weight:700}#sv-rules li.ok::before{content:"✓"}#sv-st{color:var(--butter);font-weight:700}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -177,11 +177,11 @@ kbd{background:var(--paper);color:var(--ink);border-radius:4px;padding:1px 8px;f
     <div class="row foot"><button class="ic" id="b-snd" aria-label="Geräusche an oder aus"></button><button class="ic" id="b-mus" aria-label="Musik an oder aus"></button><button class="ic" id="b-full" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="b-help">So geht’s</button></div>
   </div>
   <div id="sv" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Spielstand"><h2>Spielstand</h2>
-    <form id="sv-out"><p>Leg ein Passwort an und gib es auf deinen anderen Geräten ein. Dann hast du überall deine eigenen Maps und deinen Namen.</p>
-      <label for="sv-pw">Passwort</label><input id="sv-pw" type="text" maxlength="64" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><p id="sv-msg" role="status"></p>
+    <form id="sv-out"><p>Mit demselben Passwort hast du auf allen Geräten deine eigenen Maps und deinen Namen.</p>
+      <label for="sv-pw">Passwort</label><input id="sv-pw" type="text" maxlength="64" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="sv-rules"><div id="sv-rules"><span>Ein neues Passwort braucht:</span><ul></ul></div><p id="sv-msg" role="status"></p>
       <div class="row"><button type="submit" class="go" id="sv-load">Spielstand laden</button><button type="button" id="sv-make">Passwort anlegen</button></div>
-      <p class="muted">Nimm keins, das du woanders benutzt, und merk es dir gut. Wenn du es vergisst, kann es niemand zurückholen. Wer es kennt, kann deinen Spielstand laden.</p>
-      <p class="muted">Maps auf diesem Gerät bleiben da und kommen dazu. Gespeichert wird verschlüsselt auf öffentlichen Servern.</p><button type="button" id="sv-x">Zurück</button></form>
+      <p class="muted">Nimm keins, das du woanders benutzt, und merk es dir gut. Vergisst du es, kann es niemand zurückholen. Wer es kennt, kann deinen Spielstand laden.</p>
+      <p class="muted">Maps auf diesem Gerät bleiben da. Gespeichert wird verschlüsselt auf öffentlichen Servern.</p><button type="button" id="sv-x">Zurück</button></form>
     <div id="sv-in" hidden><p id="sv-n"></p><p id="sv-st" role="status"></p><p class="muted">Beim Abmelden bleiben die Maps auf diesem Gerät.</p><div class="row"><button class="go" id="sv-ok">Fertig</button><button id="sv-off">Abmelden</button></div></div>
   </div></div>
 </section>
