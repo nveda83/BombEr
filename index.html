@@ -2026,7 +2026,7 @@ const Net = {
   },
   say(q) { if (this.room) this.room.presence(q); },
   me() { return Link.me(); },
-  nick() { return (store.nick || CREW[store.char].name).slice(0, 12); },
+  nick() { return (store.nick || CREW[myChar()].name).slice(0, 12); },
   humans() { return this.live && this.host === 'me' ? 1 + this.seats.length : 1; },
   async open(code, asHost) {
     if (this.live || this.busy) return; this.busy = true; this.code = code; this.seek = !asHost; Link.note = ''; this.msg = ''; this.state = 'ok'; drawLobby();
@@ -2063,7 +2063,7 @@ const Net = {
         if (this.seats.length >= 3) { this.out[w.j] = 'f'; dirty = true; continue; }
         s = { peer: p.peer, by: p.by || null, j: w.j, c: free(w.c) ? w.c : CREW.findIndex((_, k) => free(k)), w: w.c, n, gone: 0 }; this.seats.push(s); if (this.humans() + store.coms.length > 4 && store.coms.length) store.coms.pop(); dirty = true; if (screen !== 'game') Snd.fx('item');
       } else if (s.w !== w.c) { s.w = w.c; if (free(w.c)) { s.c = w.c; dirty = true; } }
-      if (s.n !== n) { s.n = n; dirty = true; }
+      const m = CREW.some(c => c.name === n) ? CREW[s.c].name : n; if (s.n !== m) { s.n = m; dirty = true; } /* ohne eigenen Namen heißt man wie die Farbe, die man bekommen hat */
       const i = p.presence.i; if (Array.isArray(i)) { this.inp[p.peer] = i; if (this.cnt[p.peer] === undefined) this.cnt[p.peer] = +i[1] || 0; }
     }
     if (dirty) this.changed();
