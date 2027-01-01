@@ -83,14 +83,14 @@ function bombArt(c, x, y, s, own, fuse, z = 0, kind = 0) {
   blit(c, spr('b' + f + kind, 18, 20, P => {
     const w = f ? 13 : 12, x0 = f ? 2 : 3, y0 = f ? 7 : 6, h = f ? 11 : 12, ball = (col, d = 0) => { P(col, x0 + 2, y0 + d, w - 4, h - d); P(col, x0, y0 + 2 + d, w, h - 4 - d); P(col, x0 + 1, y0 + 1 + d, w - 2, h - 2 - d); };
     if (kind === 1) { for (const [a, b] of [[2, 7], [14, 7], [2, 15], [14, 15], [1, 11], [15, 11], [5, 17], [11, 17]]) P('#d8e4f8', a, b, 2, 2); P('#d8e4f8', 4, 5, 2, 2); }
-    ball(['#20202c', '#2050d8', '#58b8f0'][kind]);
-    if (kind === 0) { P('#484858', x0 + 2, y0 + 2, 4, 3); P('#484858', x0 + 1, y0 + 4, 2, 3); }
+    ball(['#000000', '#2050d8', '#58b8f0'][kind]);
+    if (kind === 0) { P('#383838', x0 + 4, y0 + 2, 2, 1); P('#383838', x0 + 2, y0 + 4, 1, 2); }
     if (kind === 1) { P('#4880f8', x0 + 2, y0 + 2, 4, 2); for (const [a, b] of [[2, 8], [w - 4, 8], [w - 5, 3]]) P('#d8e4f8', x0 + a, y0 + b, 2, 2); }
     if (kind === 2) { P('#a8e0f8', x0 + 2, y0 + 3, w - 4, 1); P('#a8e0f8', x0 + 2, y0 + 9, w - 4, 1); }
     P('#ffffff', x0 + 2, y0 + 2, 2, 2); P('rgba(10,5,30,.3)', x0 + w - 3, y0 + 3, 2, h - 5);
     P('#806040', 8, 4, 2, 3); P('#806040', 10, 3, 2, 1);
     P(f ? '#f8f8f8' : '#f8d030', 12, 2, 2, 2); P('#f87820', 13 + f, 1, 1, 1); P('#f8d030', 11, f, 1, 1);
-  }, INK), x, y - z * s, s, 9, 12);
+  }, kind ? INK : '#000000'), x, y - z * s, s, 9, 12);
 }
 
 function flameArt(c, x, y, s, f, t) {
@@ -110,7 +110,7 @@ const FLAMEPIX = ['0000010000', '0000110000', '0100111000', '0110111100', '11101
 const ITEMCOL = { B: '#c83028', F: '#e87818', M: '#f0a800', S: '#2888d8', K: '#906030', X: '#c02870', W: '#3858c8', R: '#188890', L: '#b84820', P: '#9038b8', C: '#a07020', D: '#507888', H: '#189070', J: '#483850' };
 function itemArt(c, type, x, y, s) {
   blit(c, spr('i' + type, 16, 16, P => {
-    P('#f8f0d8', 1, 1, 14, 14); P('#b8a078', 1, 14, 14, 1); P('#b8a078', 14, 1, 1, 14); P({ b: '#782020', f: '#281838', F: '#281838', G: '#48b070' }[type] || ITEMCOL[type] || '#888', 2, 2, 12, 12);
+    P('#f8f0d8', 1, 1, 14, 14); P('#b8a078', 1, 14, 14, 1); P('#b8a078', 14, 1, 1, 14); P({ b: '#a04048', f: '#281838', F: '#281838', G: '#48b070' }[type] || ITEMCOL[type] || '#888', 2, 2, 12, 12);
     if (type === 'P') { P('#2050d8', 5, 5, 6, 6); for (const [a, b] of [[7, 3], [7, 11], [3, 7], [11, 7], [4, 4], [10, 4], [4, 10], [10, 10]]) P('#ffffff', a, b, 2, 2); P('#88b0ff', 6, 6, 2, 2); return; }
     if (type === 'G') { P('#1868a8', 5, 3, 6, 10); P('#1868a8', 3, 5, 10, 6); P('#a8e0f8', 5, 4, 6, 8); P('#a8e0f8', 4, 5, 8, 6); P('#ffffff', 5, 5, 2, 2); P('#1868a8', 4, 8, 8, 1); return; }
     if (type === 'F' || type === 'f') { /* gleiche Flamme: warm für mehr, blau für weniger Reichweite */
@@ -118,10 +118,10 @@ function itemArt(c, type, x, y, s) {
       FLAMEPIX.forEach((r, y) => [...r].forEach((k, x) => { if (+k) P(pal[k], x + 3, y + 2, 1, 1); })); return;
     }
     if (type === 'b') { /* Bombe wie beim guten Extra, dazu ein Minus */
-      for (let r = 0; r < 8; r++) { const b = parseInt(GLYPH.B.slice(r * 2, r * 2 + 2), 16) || 0; for (let q = 0; q < 8; q++) if (b >> (7 - q) & 1) P('#ffffff', q + 3, r + 3); }
+      for (let r = 0; r < 8; r++) { const b = parseInt(GLYPH.B.slice(r * 2, r * 2 + 2), 16) || 0; for (let q = 0; q < 8; q++) if (b >> (7 - q) & 1) P(r < 2 ? '#f8d030' : '#000000', q + 3, r + 3); } P('#ffffff', 5, 7, 1, 1);
       P(INK, 7, 9, 7, 4); P('#ffd15a', 8, 10, 5, 2); return;
     }
-    const g = GLYPH[type] || ''; for (let r = 0; r < 8; r++) { const b = parseInt(g.slice(r * 2, r * 2 + 2), 16) || 0; for (let q = 0; q < 8; q++) if (b >> (7 - q) & 1) { P('rgba(0,0,0,.35)', q + 5, r + 5); } for (let q = 0; q < 8; q++) if (b >> (7 - q) & 1) P('#ffffff', q + 4, r + 4); }
+    const g = GLYPH[type] || ''; for (let r = 0; r < 8; r++) { const b = parseInt(g.slice(r * 2, r * 2 + 2), 16) || 0; for (let q = 0; q < 8; q++) if (b >> (7 - q) & 1) { P('rgba(0,0,0,.35)', q + 5, r + 5); } for (let q = 0; q < 8; q++) if (b >> (7 - q) & 1) P(type !== 'B' ? '#ffffff' : r < 2 ? '#f8d030' : '#000000', q + 4, r + 4); } if (type === 'B') P('#ffffff', 6, 8, 1, 1);
   }, INK), x, y, s);
 }
 
