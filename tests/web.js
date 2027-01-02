@@ -12,7 +12,7 @@ try{
  await p.click('#b-save');await p.waitForTimeout(200);ok('Map gespeichert',await p.evaluate(()=>store.maps.length===1),await p.textContent('#emsg'));await c.close();
  [c,p]=await open();ok('Map nach Browser-Neustart da',await p.evaluate(()=>store.maps.length===1&&store.maps[0].name==='Testmap'));
  await p.click('#b-hmaps');ok('Map in der Übersicht',(await p.textContent('#tpl')).includes('Testmap')||await p.getByText('Testmap').count()>0);
- await p.reload();await p.waitForTimeout(300);await p.click('#b-quick');await p.click('#b-next');await p.click('#b-next');await p.click('#b-start');await p.waitForTimeout(1500);ok('Runde läuft',await p.evaluate(()=>screen==='game'));await p.screenshot({path:path.join(os.tmpdir(),'kb-web.png')});
+ await p.reload();await p.waitForTimeout(300);await p.click('#b-quick');await p.click('#b-next');ok('Regeln sichtbar',await p.isVisible('#r-target')&&await p.locator('#rules .rule').count()>=7);await p.locator('#r-target button').last().click();ok('Rundensiege einstellbar',await p.evaluate(()=>store.target===5));await p.click('#b-next');await p.click('#b-start');await p.waitForTimeout(1500);ok('Runde läuft',await p.evaluate(()=>screen==='game'));await p.screenshot({path:path.join(os.tmpdir(),'kb-web.png')});
  await c.close();ok('keine Fehler',!errs.length,errs.join());console.log('Abgerufene Server:',[...hosts].join(', '));
 }catch(e){bad++;console.log('FAIL',e.message)}finally{srv.close();fs.rmSync(dir,{recursive:true,force:true})}
 console.log(bad+' failed');process.exit(bad?1:0)})();
